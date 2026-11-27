@@ -1,6 +1,8 @@
-const CACHE = "schmid-karte-26";
+const CACHE = "schmid-karte-27";
 const FILES = [
   "./index.html",
+  "./karte.json",
+  "./editor.html",
   "./theke.html",
   "./gespraech.html",
   "./stil.html",
@@ -44,6 +46,16 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.pathname.includes("/api/")) return;
+  if (url.pathname.endsWith("/karte.json") || url.pathname.endsWith("karte.json")) {
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        return response;
+      }).catch(() => caches.match("./karte.json"))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

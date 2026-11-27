@@ -25,7 +25,7 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         super().end_headers()
 
@@ -47,7 +47,26 @@ class Handler(SimpleHTTPRequestHandler):
                 del ORDERS[80:]
             self._json(201, body)
             return
+        if self.path.rstrip("/") == "/api/karte":
+            self._save_karte()
+            return
         self.send_error(404)
+
+    def do_PUT(self):
+        if self.path.rstrip("/") != "/api/karte":
+            self.send_error(404)
+            return
+        self._save_karte()
+
+    def _save_karte(self):
+        body = self._body()
+        if not isinstance(body, dict) or "items" not in body:
+            self.send_error(400, "karte.json ungültig")
+            return
+        path = ROOT / "karte.json"
+        with LOCK:
+            path.write_text(json.dumps(body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        self._json(200, {"ok": True, "items": len(body.get("items") or [])})
 
     def do_PATCH(self):
         prefix = "/api/orders/"
@@ -90,4 +109,6 @@ if __name__ == "__main__":
     print(f"Speisekarte: http://127.0.0.1:{PORT}/", flush=True)
     print(f"Theke:       http://127.0.0.1:{PORT}/theke.html", flush=True)
     print(f"Gespräch:    http://127.0.0.1:{PORT}/gespraech.html", flush=True)
+    print(f"Editor:      http://127.0.0.1:{PORT}/editor.html", flush=True)
+    print("API:         POST/PUT /api/karte + /api/orders", flush=True)
     server.serve_forever()

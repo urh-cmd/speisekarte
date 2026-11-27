@@ -771,18 +771,7 @@
       15: "Pökelsalz",
     };
 
-    /* Preise: Café Pfaffenhausen, Stand 29.01.2022, bis die neue Papierkarte da ist. */
-    const PRICE_CARD = { place: "Café Pfaffenhausen", dated: "2022-01-29" };
-
-    const photo = {
-      cap: "bilder/holm-cappuccino.jpg",
-      croissant: "bilder/holm-croissant.jpg",
-      kuchen: "bilder/holm-pflaume.jpg",
-      breze: "bilder/holm-lauge.jpg",
-      frueh: "bilder/schmid-fruehstueck.jpg",
-    };
-
-    /* Sobald die Datei in bilder/ liegt: image am Item setzen und Cache bumpen. */
+    /* Sobald die Datei in bilder/ liegt: image am Item setzen oder im Editor eintragen. */
     const PHOTO_SLOTS = {
       morgen: "bilder/morgen.jpg",
       spezial: "bilder/spezial.jpg",
@@ -800,119 +789,16 @@
       plunder: "bilder/plunder.jpg",
     };
 
-    /* Nach der ersten echten Bildrunde: Licht, Hintergrund, Winkel notieren.
-       Rest nachfotografieren oder stilgleich nachziehen. Getränke vorerst ohne. */
     const STYLE_NEXT = {
       waitFor: ["fruehstueck", "kuchen"],
       skipForNow: ["heiss", "kalt", "alkohol"],
       decide: ["nachfotografieren", "stilgleich"],
     };
 
-    const TABLE_COUNT = Number(localStorage.getItem("schmid-table-count") || 12);
     const TABLE_KEY = "schmid-table-no";
-
-    const categories = [
-      { id: "fruehstueck", label: "Frühstück", lead: "Ohne Heißgetränk. Kaffee, Tee oder Kakao bitte extra." },
-      { id: "kuchen", label: "Kuchentheke", lead: "Vom Stück." },
-      { id: "heiss", label: "Café und Tee", lead: "Kaffee klein und groß auch ohne Koffein. Jede Teesorte zum gleichen Preis." },
-      { id: "kalt", label: "Getränke", lead: "Alle Säfte auch als Schorle, 0,5 l." },
-      { id: "alkohol", label: "Geschmackskarte", lead: "Wein im Glas 0,2 l oder als Flasche 0,75 l." },
-    ];
-
-    const items = [
-      { id: "morgen", cat: "fruehstueck", name: "Guten Morgen Frühstück", price: 200, codes: [8], parts: ["1 Semmel", "1 Butter", "Fruchtaufstrich oder Honig"] },
-      { id: "schmid", cat: "fruehstueck", name: "Schmid Frühstück", price: 650, codes: [1, 2, 3, 4, 8, 15], image: photo.frueh, feature: 1, caption: "Semmel, Mehrkornsemmel, Käse, Schinken, Salami und Aufstrich.", parts: ["1 Semmel", "1 Mehrkornsemmel", "Käsevariation", "Schinkenvariation", "Salami", "1 Fruchtaufstrich", "1 Nutella", "2 Butter"] },
-      { id: "spezial", cat: "fruehstueck", name: "Schmid Spezial Frühstück", price: 890, codes: [1, 2, 3, 4, 8, 15], parts: ["1 Semmel", "1 Mehrkornsemmel", "1 Butter", "1 Kalbsleberwurst", "Käsevariation", "Kleine Wurstvariation", "Bircher Müsli oder Obstsalat", "1 Glas frisch gepresster Orangensaft", "Fruchtaufstrich"] },
-      { id: "maucher", cat: "fruehstueck", name: "Maucher Frühstück", price: 450, codes: [2, 7, 15], parts: ["2 Semmeln", "1 Butter", "Schinken", "Salami", "1 Kalbsleberwurst"] },
-      { id: "vital", cat: "fruehstueck", name: "Vital Frühstück", price: 850, codes: [1, 3, 8], parts: ["1 Mehrkornsemmel", "1 Sunnenweckle", "1 Butter", "Käsevariation", "Frischkäse", "Bircher Müsli oder Obstsalat", "1 Glas frisch gepresster Orangensaft", "Fruchtaufstrich"] },
-      { id: "zwei", cat: "fruehstueck", name: "Schlemmerei für Zwei Frühstück", price: 2150, codes: [1, 2, 3, 4, 8, 15], parts: ["1 Croissant", "2 Semmeln", "1 Mehrkornsemmel", "1 Breze", "Schinkenvariation", "Käsevariation", "Salami", "Fruchtaufstrich", "3 Butter", "Räucherlachs", "Frischkäse", "Rührei mit Speck oder 2 gekochte Eier", "Tomate-Mozzarella", "Gefüllte Antipasti", "2 Gläser Orangensaft oder 2 Prosecco", "2 Bircher Müsli oder Obstsalat", "Melonenschiffchen"] },
-      { id: "storchen", cat: "fruehstueck", name: "Storchen Frühstück", price: 890, codes: [1, 2, 3, 4, 5, 7, 8, 15], parts: ["1 Semmel", "1 Breze", "1 Vollkornsemmel", "Schinkenvariation", "Salami", "Käsevariation", "Fruchtaufstrich", "Frischwurst", "2 Butter", "Tomate-Mozzarella"] },
-      { id: "franzoesisch", cat: "fruehstueck", name: "Französisches Frühstück", price: 650, codes: [1, 2, 3, 8], image: photo.croissant, parts: ["2 Croissants", "Honig", "Fruchtaufstrich", "1 Butter", "1 Glas frisch gepresster Orangensaft"] },
-      { id: "bayerisch", cat: "fruehstueck", name: "Bayerisches Frühstück", price: 490, codes: [4, 7], days: [5, 6], image: "bilder/bayerisch.jpg", parts: ["1 Paar Weißwürste", "1 Breze", "Süßer Senf"] },
-      { id: "aufstrich", cat: "fruehstueck", name: "Fruchtaufstrich", price: 90, size: "eine Portion" },
-      { id: "honig", cat: "fruehstueck", name: "Honig oder Nutella", price: 80, codes: [3, 8], size: "eine Portion" },
-      { id: "butter", cat: "fruehstueck", name: "Butter", price: 80, size: "ein Stück" },
-      { id: "leberwurst", cat: "fruehstueck", name: "Kalbsleberwurst", price: 90, codes: [2, 8], size: "ein Stück" },
-      { id: "schinken", cat: "fruehstueck", name: "Schinken, roh und gekocht", price: 210, codes: [2, 3, 15], size: "eine Portion" },
-      { id: "salami", cat: "fruehstueck", name: "Salami", price: 210, codes: [2, 3, 4], size: "eine Portion" },
-      { id: "muesli", cat: "fruehstueck", name: "Bircher Müsli", price: 290, size: "eine Portion", image: "bilder/muesli.jpg" },
-      { id: "obst", cat: "fruehstueck", name: "Obstsalat", price: 270, size: "eine Portion" },
-      { id: "kaese", cat: "fruehstueck", name: "Käse", price: 210, codes: [1], size: "eine Portion" },
-      { id: "frischkaese", cat: "fruehstueck", name: "Frischkäse", price: 90, size: "eine Portion" },
-      { id: "tomate", cat: "fruehstueck", name: "Tomate-Mozzarella", price: 210, codes: [1, 3, 5, 8], size: "eine Portion" },
-      { id: "lachs", cat: "fruehstueck", name: "Lachs mit Sahnemeerrettich", price: 390, codes: [3], size: "eine Portion" },
-      { id: "ruehrei", cat: "fruehstueck", name: "Rührei mit Speck", price: 310, size: "eine Portion" },
-      { id: "ei", cat: "fruehstueck", name: "Gekochtes Ei", price: 120, size: "ein Stück" },
-      { id: "oj", cat: "fruehstueck", name: "Orangensaft, frisch gepresst", price: 250, size: "0,2 l" },
-      { id: "semmel", cat: "fruehstueck", name: "Semmel", price: 60, size: "ein Stück" },
-      { id: "breze", cat: "fruehstueck", name: "Breze", price: 100, size: "ein Stück", image: photo.breze },
-      { id: "mehrkorn", cat: "fruehstueck", name: "Mehrkornsemmel", price: 100, size: "ein Stück" },
-      { id: "croissant", cat: "fruehstueck", name: "Croissant", price: 160, size: "ein Stück", image: photo.croissant, feature: 2, caption: "Ein Stück." },
-      { id: "butterbreze", cat: "fruehstueck", name: "Butterbreze", price: 180, size: "ein Stück" },
-      { id: "kuchen", cat: "kuchen", name: "Kuchen, gebacken", price: 290 },
-      { id: "sahne", cat: "kuchen", name: "Sahnetorte", price: 310 },
-      { id: "butterkrem", cat: "kuchen", name: "Butterkremtorte", price: 310 },
-      { id: "prinz", cat: "kuchen", name: "Prinzregententorte", price: 320, image: "bilder/prinzregent.jpg" },
-      { id: "sacher", cat: "kuchen", name: "Sachertorte", price: 310 },
-      { id: "obstkuchen", cat: "kuchen", name: "Obstkuchen", price: 290, image: photo.kuchen, feature: 3, caption: "Vom Stück." },
-      { id: "roulade", cat: "kuchen", name: "Sahne- oder Butterkremroulade", price: 290 },
-      { id: "plunder", cat: "kuchen", name: "Plundergebäck", price: 190 },
-      { id: "kaffee-klein", cat: "heiss", name: "Kaffee klein", price: 220, codes: [9], option: "koffein", hint: "auch ohne Koffein" },
-      { id: "kaffee-gross", cat: "heiss", name: "Kaffee groß", price: 290, codes: [9], option: "koffein", hint: "auch ohne Koffein" },
-      { id: "cap-klein", cat: "heiss", name: "Cappuccino klein", price: 260, codes: [9] },
-      { id: "cap-gross", cat: "heiss", name: "Cappuccino groß", price: 340, codes: [9], image: photo.cap },
-      { id: "milchkaffee", cat: "heiss", name: "Milchkaffee", price: 290, codes: [9] },
-      { id: "latte", cat: "heiss", name: "Latte Macchiato", price: 310, codes: [9] },
-      { id: "macchiato", cat: "heiss", name: "Espresso Macchiato", price: 280, codes: [9] },
-      { id: "espresso", cat: "heiss", name: "Espresso", price: 180, codes: [9], image: "bilder/espresso.jpg" },
-      { id: "espresso-doppelt", cat: "heiss", name: "Espresso doppelt", price: 290, codes: [9] },
-      { id: "schoko", cat: "heiss", name: "Heiße Schokolade", price: 280 },
-      { id: "milch-honig", cat: "heiss", name: "Heiße Milch mit Honig", price: 190 },
-      { id: "darjeeling", cat: "heiss", name: "Darjeeling Royal Second Flash", price: 260 },
-      { id: "assam", cat: "heiss", name: "Assam Special Broken", price: 260 },
-      { id: "gruen", cat: "heiss", name: "Grüntee Asia Superior", price: 260 },
-      { id: "kraeuter", cat: "heiss", name: "Kräutergarten", price: 260 },
-      { id: "minze", cat: "heiss", name: "Pfefferminz", price: 260, image: "bilder/minze.jpg" },
-      { id: "rooibos", cat: "heiss", name: "Rooibos Vanilla", price: 260 },
-      { id: "apfeltee", cat: "heiss", name: "Apfel Früchte", price: 260 },
-      { id: "beeren", cat: "heiss", name: "Sommerbeeren", price: 260 },
-      { id: "saison", cat: "heiss", name: "Tee der Saison", price: 260 },
-      { id: "orange7", cat: "heiss", name: "Orange 7 Vitamine", price: 260 },
-      { id: "kamille", cat: "heiss", name: "Kamille", price: 260 },
-      { id: "kamin", cat: "heiss", name: "Kaminfeuer", price: 260 },
-      { id: "cola", cat: "kalt", name: "Coca-Cola", size: "0,33 l", price: 200, codes: [1, 9] },
-      { id: "fanta", cat: "kalt", name: "Fanta Orange", size: "0,33 l", price: 200, codes: [1, 3] },
-      { id: "spezi", cat: "kalt", name: "Spezi Paulaner", size: "0,5 l", price: 240, codes: [1, 3, 9] },
-      { id: "naturell", cat: "kalt", name: "Adelholzener, naturell", size: "0,3 l", price: 200 },
-      { id: "classic", cat: "kalt", name: "Adelholzener, classic", size: "0,3 l", price: 200 },
-      { id: "flasche", cat: "kalt", name: "Adelholzener", size: "Flasche 0,75 l", price: 350 },
-      { id: "apfelsaft", cat: "kalt", name: "Apfelsaft, klar", size: "0,2 l", price: 190 },
-      { id: "multi", cat: "kalt", name: "Multivitaminsaft", size: "0,2 l", price: 190 },
-      { id: "johannis", cat: "kalt", name: "Johannisbeer-Nektar", size: "0,2 l", price: 190 },
-      { id: "oj-karte", cat: "kalt", name: "Orangensaft, frisch gepresst", size: "0,2 l", price: 250, image: "bilder/orangensaft.jpg" },
-      { id: "schorle", cat: "kalt", name: "Saftschorle", size: "0,5 l", hint: "jeder Saft", price: 310 },
-      { id: "export", cat: "alkohol", name: "Export, Storchenbräu", size: "0,5 l", price: 280 },
-      { id: "hell", cat: "alkohol", name: "Bayrisch Hell, Storchenbräu", size: "0,5 l", price: 280 },
-      { id: "weiss", cat: "alkohol", name: "Hefeweißbier, Franziskaner", size: "0,5 l", price: 290, image: "bilder/weissbier.jpg" },
-      { id: "weiss-frei", cat: "alkohol", name: "Hefeweißbier, alkoholfrei", size: "0,5 l", price: 290 },
-      { id: "russ", cat: "alkohol", name: "Russ", size: "0,5 l", price: 290 },
-      { id: "radler", cat: "alkohol", name: "Radler", size: "0,5 l", price: 280 },
-      { id: "hugo", cat: "alkohol", name: "Hugo", price: 450 },
-      { id: "aperol", cat: "alkohol", name: "Aperol Spritz", price: 450 },
-      { id: "prosecco-glas", cat: "alkohol", name: "Prosecco, Zonin", size: "0,1 l", price: 260 },
-      { id: "prosecco-flasche", cat: "alkohol", name: "Prosecco, Zonin", size: "Flasche 0,75 l", price: 1400 },
-      { id: "sekt", cat: "alkohol", name: "Sekt-Orange", size: "0,2 l", price: 310 },
-      { id: "ramazzotti", cat: "alkohol", name: "Ramazzotti", size: "4 cl", price: 290 },
-      { id: "baileys", cat: "alkohol", name: "Baileys Original", size: "4 cl", price: 290 },
-      { id: "salz-likoer", cat: "alkohol", name: "Salzgeber Likör", size: "2 cl", price: 290 },
-      { id: "salz-brand", cat: "alkohol", name: "Salzgeber Brand", size: "2 cl", price: 290 },
-      { id: "merlot", cat: "alkohol", name: "Cavit Merlot, Trentino", size: "0,2 l", hint: "trocken, kräftig", price: 370 },
-      { id: "rot-lounge", cat: "alkohol", name: "Württemberg Cuvée Lounge, rot", size: "0,2 l", hint: "trocken, mild", price: 350 },
-      { id: "rot-flasche", cat: "alkohol", name: "Rotwein", size: "Flasche 0,75 l", price: 1100 },
-      { id: "pinot", cat: "alkohol", name: "Pinot Grigio, Venetien", size: "0,2 l", hint: "trocken, fruchtig", price: 350, image: "bilder/weisswein.jpg" },
-      { id: "weiss-lounge", cat: "alkohol", name: "Württemberg Cuvée Lounge, weiß", size: "0,2 l", hint: "halbtrocken, lebendig", price: 350 },
-      { id: "weiss-flasche", cat: "alkohol", name: "Weißwein", size: "Flasche 0,75 l", price: 1100 },
-    ];
+    let TABLE_COUNT = Number(localStorage.getItem("schmid-table-count") || 12);
+    let categories = [];
+    let items = [];
 
     const spots = {
       hell: { x: 16, y: 24, glass: "mass", tone: "gold", label: "Hell" },
@@ -964,8 +850,17 @@
     const tableGate = document.getElementById("tableGate");
     const tableGrid = document.getElementById("tableGrid");
 
-    void PRICE_CARD;
     void STYLE_NEXT;
+
+    async function loadKarte() {
+      const res = await fetch("karte.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("karte.json fehlt");
+      const data = await res.json();
+      categories = data.categories || [];
+      items = (data.items || []).filter((item) => !item.hidden);
+      TABLE_COUNT = Number(localStorage.getItem("schmid-table-count") || data.tableCount || 12);
+      if (data.tableCount) localStorage.setItem("schmid-table-count", String(data.tableCount));
+    }
 
     function hydratePhotos() {
       for (const [id, path] of Object.entries(PHOTO_SLOTS)) {
@@ -1419,17 +1314,26 @@
       setCurrent(id);
     }, { passive: true });
 
-    paintClock();
-    paintTable();
-    renderMenu();
-    renderSlip();
-    setCurrent("fruehstueck");
-    hydratePhotos();
-    if (!tableNo) openTableGate();
-
-    if ("serviceWorker" in navigator && window.isSecureContext) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+    async function boot() {
+      try {
+        await loadKarte();
+      } catch (err) {
+        menuEl.innerHTML = `<section class="section"><h2>Karte fehlt</h2><p class="lead">${esc(String(err.message || err))}</p></section>`;
+        return;
+      }
+      paintClock();
+      paintTable();
+      renderMenu();
+      renderSlip();
+      setCurrent("fruehstueck");
+      hydratePhotos();
+      if (!tableNo) openTableGate();
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
     }
+
+    boot();
   </script>
 </body>
 </html>
