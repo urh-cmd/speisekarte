@@ -136,6 +136,53 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
+    button.ticket {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .table-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(36, 31, 28, 0.72);
+    }
+    .table-gate[hidden] { display: none; }
+    .table-card {
+      width: min(520px, 100%);
+      padding: 22px;
+      border-radius: 20px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .table-card h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .table-card p { margin-top: 6px; color: var(--muted); }
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .table-grid button {
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      font-size: 18px;
+    }
+    .table-grid button[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
     .stage {
       display: grid;
       grid-template-columns: 220px minmax(0, 1fr) 308px;
@@ -671,9 +718,16 @@
       </h1>
       <div class="head-meta">
         <time id="clock">Sonntag</time>
-        <span class="ticket">Tisch 7</span>
+        <button type="button" class="ticket" id="tableBtn" data-action="table">Tisch</button>
       </div>
     </header>
+    <div class="table-gate" id="tableGate" hidden>
+      <div class="table-card">
+        <h2>Welcher Tisch?</h2>
+        <p>Bitte die Tischnummer wählen. Später oben rechts änderbar.</p>
+        <div class="table-grid" id="tableGrid"></div>
+      </div>
+    </div>
     <div class="stage">
       <nav class="rail" aria-label="Kategorien">
         <div id="cats"></div>
@@ -686,6 +740,7 @@
   </div>
   <dialog id="sheet"></dialog>
   <div id="live" class="sr" aria-live="polite"></div>
+  <script src="orders-api.js"></script>
   <script>
     const ADD = {
       1: "mit Farbstoff",
@@ -716,6 +771,9 @@
       15: "Pökelsalz",
     };
 
+    /* Preise: Café Pfaffenhausen, Stand 29.01.2022, bis die neue Papierkarte da ist. */
+    const PRICE_CARD = { place: "Café Pfaffenhausen", dated: "2022-01-29" };
+
     const photo = {
       cap: "bilder/holm-cappuccino.jpg",
       croissant: "bilder/holm-croissant.jpg",
@@ -723,6 +781,35 @@
       breze: "bilder/holm-lauge.jpg",
       frueh: "bilder/schmid-fruehstueck.jpg",
     };
+
+    /* Sobald die Datei in bilder/ liegt: image am Item setzen und Cache bumpen. */
+    const PHOTO_SLOTS = {
+      morgen: "bilder/morgen.jpg",
+      spezial: "bilder/spezial.jpg",
+      maucher: "bilder/maucher.jpg",
+      vital: "bilder/vital.jpg",
+      zwei: "bilder/zwei.jpg",
+      storchen: "bilder/storchen.jpg",
+      franzoesisch: "bilder/franzoesisch.jpg",
+      obst: "bilder/obst.jpg",
+      kuchen: "bilder/kuchen.jpg",
+      sahne: "bilder/sahne.jpg",
+      butterkrem: "bilder/butterkrem.jpg",
+      sacher: "bilder/sacher.jpg",
+      roulade: "bilder/roulade.jpg",
+      plunder: "bilder/plunder.jpg",
+    };
+
+    /* Nach der ersten echten Bildrunde: Licht, Hintergrund, Winkel notieren.
+       Rest nachfotografieren oder stilgleich nachziehen. Getränke vorerst ohne. */
+    const STYLE_NEXT = {
+      waitFor: ["fruehstueck", "kuchen"],
+      skipForNow: ["heiss", "kalt", "alkohol"],
+      decide: ["nachfotografieren", "stilgleich"],
+    };
+
+    const TABLE_COUNT = Number(localStorage.getItem("schmid-table-count") || 12);
+    const TABLE_KEY = "schmid-table-no";
 
     const categories = [
       { id: "fruehstueck", label: "Frühstück", lead: "Ohne Heißgetränk. Kaffee, Tee oder Kakao bitte extra." },
@@ -861,17 +948,57 @@
 
     let cart = [];
     let receipt = null;
-    let nextNo = 18;
+    let nextNo = Number(sessionStorage.getItem("schmid-next-no") || 18);
     let seq = 1;
     let draft = null;
     let currentCat = "fruehstueck";
     let drinkView = "karte";
     let drinkFilter = "alles";
+    let tableNo = Number(sessionStorage.getItem(TABLE_KEY) || 0);
 
     const sheet = document.getElementById("sheet");
     const menuEl = document.getElementById("menu");
     const slipEl = document.getElementById("slip");
     const live = document.getElementById("live");
+    const tableBtn = document.getElementById("tableBtn");
+    const tableGate = document.getElementById("tableGate");
+    const tableGrid = document.getElementById("tableGrid");
+
+    void PRICE_CARD;
+    void STYLE_NEXT;
+
+    function hydratePhotos() {
+      for (const [id, path] of Object.entries(PHOTO_SLOTS)) {
+        const item = itemById(id);
+        if (!item || item.image) continue;
+        const probe = new Image();
+        probe.onload = () => {
+          item.image = path;
+          if (!menuEl.classList.contains("is-map")) renderMenu();
+        };
+        probe.src = path;
+      }
+    }
+
+    function paintTable() {
+      tableBtn.textContent = tableNo ? `Tisch ${tableNo}` : "Tisch";
+    }
+
+    function openTableGate() {
+      tableGrid.innerHTML = Array.from({ length: TABLE_COUNT }, (_, index) => {
+        const no = index + 1;
+        return `<button type="button" data-action="pick-table" data-table="${no}" aria-pressed="${tableNo === no}">${no}</button>`;
+      }).join("");
+      tableGate.hidden = false;
+    }
+
+    function chooseTable(no) {
+      tableNo = no;
+      sessionStorage.setItem(TABLE_KEY, String(no));
+      tableGate.hidden = true;
+      paintTable();
+      renderSlip();
+    }
 
     const euro = (cents) => `${(cents / 100).toFixed(2).replace(".", ",")}\u00a0€`;
     const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({
@@ -1113,7 +1240,7 @@
           <div class="slip-body">
             <p class="kicker">An der Theke</p>
             <h2 class="order-no">${receipt.no}</h2>
-            <p class="where">Tisch 7 · zahlen Sie an der Kasse</p>
+            <p class="where">Tisch ${tableNo || "—"} · zahlen Sie an der Kasse</p>
             <ul class="lines">${receipt.lines.map((line) => lineHtml(line, false)).join("")}</ul>
             <p class="total"><span>Summe</span><span>${euro(receipt.total)}</span></p>
             <p class="bring">Wir bringen es an den Tisch.</p>
@@ -1139,7 +1266,7 @@
               <li><span>2</span>An die Theke schicken</li>
               <li><span>3</span>An der Kasse zahlen</li>
             </ol>
-            <p class="how-note">Wir bringen alles an Tisch 7.</p>
+            <p class="how-note">Wir bringen alles an Tisch ${tableNo || "—"}.</p>
           `}
         </div>
         <div class="slip-foot">
@@ -1180,14 +1307,30 @@
       renderSlip();
     }
 
-    function sendOrder() {
+    async function sendOrder() {
       if (!cart.length) return;
+      if (!tableNo) {
+        openTableGate();
+        say("Bitte zuerst den Tisch wählen");
+        return;
+      }
       const lines = cart.map(lineView);
-      receipt = {
+      const total = lines.reduce((sum, line) => sum + line.amount, 0);
+      const order = {
+        id: `o${Date.now()}`,
         no: nextNo++,
+        table: tableNo,
         lines,
-        total: lines.reduce((sum, line) => sum + line.amount, 0),
+        total,
+        created: new Date().toISOString(),
       };
+      sessionStorage.setItem("schmid-next-no", String(nextNo));
+      try {
+        if (window.SchmidOrders) await SchmidOrders.create(order);
+      } catch (_) {
+        say("Theke nicht erreichbar. Bon bleibt auf dem iPad.");
+      }
+      receipt = { no: order.no, lines, total };
       cart = [];
       say(`Bestellung ${receipt.no} ist an der Theke`);
       renderSlip();
@@ -1230,6 +1373,10 @@
       } else if (action === "reset") {
         receipt = null;
         renderSlip();
+      } else if (action === "table") {
+        openTableGate();
+      } else if (action === "pick-table") {
+        chooseTable(Number(button.dataset.table));
       }
     });
 
@@ -1273,9 +1420,12 @@
     }, { passive: true });
 
     paintClock();
+    paintTable();
     renderMenu();
     renderSlip();
     setCurrent("fruehstueck");
+    hydratePhotos();
+    if (!tableNo) openTableGate();
 
     if ("serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register("sw.js").catch(() => {});

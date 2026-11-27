@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bildstil · Schmid</title>
+  <style>
+    @font-face {
+      font-family: "Wix Madefor Display";
+      src: url("fonts/wix-display.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f3eee6;
+      --ink: #211c17;
+      --muted: #6e655c;
+      --line: #ddd4c6;
+      --serif: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+      --sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 22px 40px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .lead { margin: 6px 0 0; color: var(--muted); }
+    a { color: var(--ink); }
+    section {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 20px;
+    }
+    label {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    textarea, select {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+    }
+    button {
+      margin-top: 16px;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #f4efe7;
+      font: inherit;
+      cursor: pointer;
+    }
+    .ok { margin-top: 10px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Bildstil Rest</h1>
+  <p class="lead">Erst nach den echten Frühstücks- und Kuchenfotos ausfüllen. <a href="index.html">Zur Karte</a></p>
+
+  <section>
+    <h2>Was die echten Fotos zeigen</h2>
+    <label><input type="checkbox" data-k="light" /><span>Licht notiert (Fenster, Theke, Kunstlicht)</span></label>
+    <label><input type="checkbox" data-k="bg" /><span>Hintergrund notiert (Holz, Papier, Teller)</span></label>
+    <label><input type="checkbox" data-k="angle" /><span>Winkel notiert (von oben, schräg, seitlich)</span></label>
+    <textarea data-k="notes" placeholder="Kurzbeschreibung des Looks"></textarea>
+  </section>
+
+  <section>
+    <h2>Entscheidung für fehlende Gerichte</h2>
+    <select data-k="decide">
+      <option value="">Bitte wählen</option>
+      <option value="nachfotografieren">Nachfotografieren im gleichen Setup</option>
+      <option value="stilgleich">Stilgleich nachziehen</option>
+      <option value="ohne">Vorerst ohne Bild lassen</option>
+    </select>
+    <label><input type="checkbox" data-k="drinks" /><span>Getränke und Tee bleiben vorerst ohne Foto</span></label>
+    <button type="button" id="save">Entscheidung speichern</button>
+    <p class="ok" id="status"></p>
+  </section>
+
+  <script>
+    const KEY = "schmid-stil-v1";
+    const fields = [...document.querySelectorAll("[data-k]")];
+    function load() {
+      const data = JSON.parse(localStorage.getItem(KEY) || "{}");
+      for (const el of fields) {
+        const value = data[el.dataset.k];
+        if (el.type === "checkbox") el.checked = Boolean(value);
+        else if (value != null) el.value = value;
+      }
+    }
+    function save() {
+      const data = {};
+      for (const el of fields) data[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+      localStorage.setItem(KEY, JSON.stringify(data));
+      document.getElementById("status").textContent = "Gespeichert. Fehlt nur noch die Umsetzung der Entscheidung.";
+    }
+    document.getElementById("save").addEventListener("click", save);
+    load();
+  </script>
+</body>
+</html>

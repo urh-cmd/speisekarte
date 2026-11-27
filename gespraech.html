@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3eee6" />
+  <title>Gespräch · Café Pfaffenhausen</title>
+  <style>
+    @font-face {
+      font-family: "Wix Madefor Display";
+      src: url("fonts/wix-display.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f3eee6;
+      --ink: #211c17;
+      --muted: #6e655c;
+      --line: #ddd4c6;
+      --serif: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+      --sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 22px 80px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .lead { margin: 6px 0 0; color: var(--muted); }
+    .nav { margin: 18px 0 28px; }
+    .nav a { color: var(--ink); }
+    section {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 20px;
+    }
+    label.q {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    label.q input { margin-top: 4px; width: 18px; height: 18px; }
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      color: inherit;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .foot {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      gap: 10px;
+      padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(243, 238, 230, 0.96);
+      border-top: 1px solid var(--line);
+    }
+    .foot button {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .foot button.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #f4efe7;
+    }
+    .saved { color: var(--muted); font-size: 13px; align-self: center; }
+  </style>
+</head>
+<body>
+  <h1>Gespräch Café</h1>
+  <p class="lead">Checkliste für Pfaffenhausen. Antworten werden auf diesem iPad gespeichert.</p>
+  <p class="nav"><a href="index.html">Zur Speisekarte</a> · <a href="theke.html">Zur Theke</a></p>
+
+  <section>
+    <h2>Preise und Sortiment</h2>
+    <label class="q"><input type="checkbox" data-k="p1" /><span>Aktuelle Papierkarte fotografiert oder mitgenommen</span></label>
+    <label class="q"><input type="checkbox" data-k="p2" /><span>Weggefallene, neue oder umbenannte Gerichte notiert</span></label>
+    <label class="q"><input type="checkbox" data-k="p3" /><span>Bayerisches Frühstück: weiter nur Freitag und Samstag?</span></label>
+    <label class="q"><input type="checkbox" data-k="p4" /><span>Kuchentheke: fest oder täglich wechselnd geklärt</span></label>
+    <label class="q"><input type="checkbox" data-k="p5" /><span>Alkohol/Cocktails: Umfang der digitalen Karte geklärt</span></label>
+    <textarea data-k="pnotes" placeholder="Notizen zu Preisen und Sortiment"></textarea>
+  </section>
+
+  <section>
+    <h2>Tische und Ablauf</h2>
+    <div class="row">
+      <label>Tischanzahl
+        <input type="number" min="1" max="40" data-k="tables" placeholder="z. B. 12" />
+      </label>
+      <label>Nummerierung
+        <input type="text" data-k="tableScheme" placeholder="z. B. 1–12" />
+      </label>
+    </div>
+    <label class="q"><input type="checkbox" data-k="a1" /><span>Gast tippt selbst / Service tippt</span></label>
+    <label class="q"><input type="checkbox" data-k="a2" /><span>Theken-Übergabe wirklich nötig, oder Bon-Nummer reicht</span></label>
+    <label class="q"><input type="checkbox" data-k="a3" /><span>Theke: zweites Gerät, Ausdruck oder Zuruf</span></label>
+    <label class="q"><input type="checkbox" data-k="a4" /><span>Bringen an den Tisch oder Abholen</span></label>
+    <textarea data-k="anotes" placeholder="Notizen zum Ablauf"></textarea>
+  </section>
+
+  <section>
+    <h2>Fotos</h2>
+    <label class="q"><input type="checkbox" data-k="f1" /><span>Top 5 Frühstück/Kuchen priorisiert</span></label>
+    <label class="q"><input type="checkbox" data-k="f2" /><span>Wer fotografiert, wann und wo</span></label>
+    <label class="q"><input type="checkbox" data-k="f3" /><span>Öffentliche Nutzung auf der Website erlaubt</span></label>
+    <label class="q"><input type="checkbox" data-k="f4" /><span>Bestehende Fotos (Handy, Website, Social) geprüft</span></label>
+    <textarea data-k="fnotes" placeholder="Prioritäten und Dateinamen, z. B. spezial.jpg, vital.jpg"></textarea>
+  </section>
+
+  <section>
+    <h2>Rahmen</h2>
+    <label class="q"><input type="checkbox" data-k="r1" /><span>Anzahl iPads und WLAN geklärt</span></label>
+    <label class="q"><input type="checkbox" data-k="r2" /><span>Nur Pfaffenhausen oder später auch Stetten</span></label>
+    <label class="q"><input type="checkbox" data-k="r3" /><span>Wer darf später Preise ändern</span></label>
+    <textarea data-k="rnotes" placeholder="Weitere Rahmennotizen"></textarea>
+  </section>
+
+  <div class="foot">
+    <button type="button" class="primary" id="save">Speichern</button>
+    <button type="button" id="copy">Notizen kopieren</button>
+    <span class="saved" id="status"></span>
+  </div>
+
+  <script>
+    const KEY = "schmid-gespraech-v1";
+    const fields = [...document.querySelectorAll("[data-k]")];
+
+    function load() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || "{}");
+        for (const el of fields) {
+          const value = data[el.dataset.k];
+          if (el.type === "checkbox") el.checked = Boolean(value);
+          else if (value != null) el.value = value;
+        }
+      } catch (_) {}
+    }
+
+    function read() {
+      const data = {};
+      for (const el of fields) {
+        data[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+      }
+      return data;
+    }
+
+    function save() {
+      const data = read();
+      localStorage.setItem(KEY, JSON.stringify(data));
+      const tables = Number(data.tables);
+      if (tables >= 1 && tables <= 40) localStorage.setItem("schmid-table-count", String(tables));
+      document.getElementById("status").textContent = "Gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    document.getElementById("save").addEventListener("click", save);
+    document.getElementById("copy").addEventListener("click", async () => {
+      const data = read();
+      const text = [
+        "Gespräch Café Pfaffenhausen",
+        "",
+        "Preise: " + (data.pnotes || "—"),
+        "Tische: " + (data.tables || "—") + " (" + (data.tableScheme || "—") + ")",
+        "Ablauf: " + (data.anotes || "—"),
+        "Fotos: " + (data.fnotes || "—"),
+        "Rahmen: " + (data.rnotes || "—"),
+      ].join("\n");
+      await navigator.clipboard.writeText(text);
+      document.getElementById("status").textContent = "Kopiert";
+    });
+
+    for (const el of fields) el.addEventListener("change", save);
+    load();
+  </script>
+</body>
+</html>

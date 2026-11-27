@@ -1,6 +1,10 @@
-const CACHE = "schmid-karte-25";
+const CACHE = "schmid-karte-26";
 const FILES = [
   "./index.html",
+  "./theke.html",
+  "./gespraech.html",
+  "./stil.html",
+  "./orders-api.js",
   "./sw.js",
   "./fonts/wix-display.woff2",
   "./fonts/wix-text-400.woff2",
@@ -38,6 +42,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.pathname.includes("/api/")) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

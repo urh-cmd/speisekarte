@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f3eee6" />
+  <title>Theke · Schmid</title>
+  <style>
+    @font-face {
+      font-family: "Wix Madefor Display";
+      src: url("fonts/wix-display.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-500.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f3eee6;
+      --ink: #211c17;
+      --muted: #6e655c;
+      --line: #ddd4c6;
+      --serif: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+      --sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .meta { color: var(--muted); font-size: 14px; }
+    .meta a { color: inherit; }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      padding: 18px 22px 28px;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      padding: 48px 12px;
+      color: var(--muted);
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 22px;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    article.done { opacity: 0.45; }
+    .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .no {
+      font-family: var(--serif);
+      font-size: 34px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    .table { color: var(--muted); font-size: 14px; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+    li:last-child { border-bottom: 0; }
+    .qty { color: var(--muted); min-width: 2.2em; }
+    .actions { display: flex; gap: 8px; margin-top: auto; }
+    .actions button {
+      min-height: 44px;
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .actions button.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #f4efe7;
+    }
+    .err { color: #7a332e; padding: 0 22px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Theke</h1>
+      <p class="meta" id="source">Bestellungen</p>
+    </div>
+    <p class="meta"><a href="index.html">Speisekarte</a></p>
+  </header>
+  <p class="err" id="err" hidden></p>
+  <main id="board"></main>
+  <script src="orders-api.js"></script>
+  <script>
+    const board = document.getElementById("board");
+    const err = document.getElementById("err");
+    const source = document.getElementById("source");
+    const euro = (cents) => `${(cents / 100).toFixed(2).replace(".", ",")}\u00a0€`;
+
+    function paint(orders) {
+      const open = orders.filter((order) => order.status !== "done");
+      const done = orders.filter((order) => order.status === "done").slice(0, 6);
+      const list = [...open, ...done];
+      if (!list.length) {
+        board.innerHTML = `<p class="empty">Keine Bestellungen</p>`;
+        return;
+      }
+      board.innerHTML = list.map((order) => `
+        <article class="${order.status === "done" ? "done" : ""}" data-id="${order.id}">
+          <div class="top">
+            <span class="no">${order.no}</span>
+            <span class="table">Tisch ${order.table}${order.status === "doing" ? " · in Arbeit" : order.status === "done" ? " · fertig" : ""}</span>
+          </div>
+          <ul>
+            ${(order.lines || []).map((line) => `
+              <li>
+                <span><span class="qty">${line.qty}×</span> ${line.name}${line.note ? ` · ${line.note}` : ""}</span>
+                <span>${euro(line.amount)}</span>
+              </li>
+            `).join("")}
+          </ul>
+          <p class="table">Summe ${euro(order.total || 0)}</p>
+          <div class="actions">
+            ${order.status === "neu" ? `<button type="button" class="primary" data-action="doing">In Arbeit</button>` : ""}
+            ${order.status !== "done" ? `<button type="button" data-action="done">Fertig</button>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function refresh() {
+      try {
+        const orders = await SchmidOrders.list();
+        err.hidden = true;
+        const base = SchmidOrders.apiBase();
+        source.textContent = base ? `Live · ${base}` : "Lokal auf diesem Gerät";
+        paint(orders);
+      } catch (e) {
+        err.hidden = false;
+        err.textContent = "Bestellungen nicht erreichbar. Im Café serve.py starten.";
+      }
+    }
+
+    board.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const card = button.closest("[data-id]");
+      try {
+        await SchmidOrders.setStatus(card.dataset.id, button.dataset.action === "doing" ? "doing" : "done");
+        await refresh();
+      } catch (_) {
+        err.hidden = false;
+        err.textContent = "Status konnte nicht gesetzt werden.";
+      }
+    });
+
+    refresh();
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>
