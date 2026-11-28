@@ -1,4 +1,4 @@
-const CACHE = "schmid-karte-32";
+const CACHE = "schmid-karte-33";
 const FILES = [
   "./index.html",
   "./karte.json",
@@ -30,7 +30,15 @@ const FILES = [
   "./bilder/espresso-doppelt.jpg",
   "./bilder/schoko.jpg",
   "./bilder/milch-honig.jpg",
-  "./bilder/tee.jpg",
+  "./bilder/schwarztee.jpg",
+  "./bilder/gruentee.jpg",
+  "./bilder/kraeutertee.jpg",
+  "./bilder/rooibos.jpg",
+  "./bilder/apfeltee.jpg",
+  "./bilder/beeren-tee.jpg",
+  "./bilder/orange-tee.jpg",
+  "./bilder/kamille.jpg",
+  "./bilder/kaminfeuer.jpg",
   "./bilder/kuchen.jpg",
   "./bilder/sahne.jpg",
   "./bilder/butterkrem.jpg",

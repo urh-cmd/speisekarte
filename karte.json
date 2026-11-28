@@ -699,7 +699,7 @@
       "name": "Darjeeling Royal Second Flash",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/schwarztee.jpg"
     },
     {
       "id": "assam",
@@ -707,7 +707,7 @@
       "name": "Assam Special Broken",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/schwarztee.jpg"
     },
     {
       "id": "gruen",
@@ -715,7 +715,7 @@
       "name": "Grüntee Asia Superior",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/gruentee.jpg"
     },
     {
       "id": "kraeuter",
@@ -723,7 +723,7 @@
       "name": "Kräutergarten",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/kraeutertee.jpg"
     },
     {
       "id": "minze",
@@ -739,7 +739,7 @@
       "name": "Rooibos Vanilla",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/rooibos.jpg"
     },
     {
       "id": "apfeltee",
@@ -747,7 +747,7 @@
       "name": "Apfel Früchte",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/apfeltee.jpg"
     },
     {
       "id": "beeren",
@@ -755,7 +755,7 @@
       "name": "Sommerbeeren",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/beeren-tee.jpg"
     },
     {
       "id": "saison",
@@ -763,7 +763,7 @@
       "name": "Tee der Saison",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/kraeutertee.jpg"
     },
     {
       "id": "orange7",
@@ -771,7 +771,7 @@
       "name": "Orange 7 Vitamine",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/orange-tee.jpg"
     },
     {
       "id": "kamille",
@@ -779,7 +779,7 @@
       "name": "Kamille",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/kamille.jpg"
     },
     {
       "id": "kamin",
@@ -787,7 +787,7 @@
       "name": "Kaminfeuer",
       "price": 260,
       "hidden": true,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/kaminfeuer.jpg"
     },
     {
       "id": "cola",
@@ -1051,14 +1051,14 @@
       "cat": "heiss",
       "name": "Schwarztee",
       "price": 340,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/schwarztee.jpg"
     },
     {
       "id": "gruentee",
       "cat": "heiss",
       "name": "Grüntee",
       "price": 340,
-      "image": "bilder/tee.jpg"
+      "image": "bilder/gruentee.jpg"
     },
     {
       "id": "teesorten",
@@ -1066,7 +1066,7 @@
       "name": "Verschiedene Teesorten",
       "price": 340,
       "hint": "Kräutergarten, Pfefferminz, Rooibos Vanilla, Apfel Früchte, Sommerbeeren, Tee der Saison, Orange 7 Vitamine, Kamille, Kaminfeuer",
-      "image": "bilder/tee.jpg"
+      "image": "bilder/schwarztee.jpg"
     },
     {
       "id": "wein-glas",
