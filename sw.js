@@ -1,7 +1,8 @@
-const CACHE = "schmid-karte-28";
+const CACHE = "schmid-karte-29";
 const FILES = [
   "./index.html",
   "./karte.json",
+  "./manifest.webmanifest",
   "./editor.html",
   "./theke.html",
   "./kasse.html",
