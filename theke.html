@@ -30,6 +30,7 @@
       --ink: #211c17;
       --muted: #6e655c;
       --line: #ddd4c6;
+      --accent: #7a332e;
       --serif: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
       --sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
     }
@@ -50,6 +51,11 @@
       gap: 16px;
       padding: 16px 22px;
       border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(243, 238, 230, 0.96);
+      backdrop-filter: blur(10px);
+      z-index: 2;
     }
     h1 {
       margin: 0;
@@ -58,8 +64,22 @@
       font-size: 28px;
       letter-spacing: -0.03em;
     }
-    .meta { color: var(--muted); font-size: 14px; }
+    .meta { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
     .meta a { color: inherit; }
+    .nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+    .count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.6em;
+      padding: 0 7px;
+      margin-left: 8px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #f4efe7;
+      font-size: 13px;
+      font-weight: 500;
+    }
     main {
       display: flex;
       flex-wrap: nowrap;
@@ -67,6 +87,7 @@
       padding: 18px 22px 28px;
       overflow-x: auto;
       align-items: stretch;
+      min-height: calc(100dvh - 90px);
     }
     .empty {
       width: 100%;
@@ -77,7 +98,7 @@
       font-size: 22px;
     }
     article {
-      flex: 0 0 280px;
+      flex: 0 0 300px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -86,35 +107,55 @@
       border-radius: 16px;
       background: #fff;
     }
+    article.fresh {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
     .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .no {
       font-family: var(--serif);
-      font-size: 34px;
+      font-size: 36px;
       font-weight: 500;
       letter-spacing: -0.03em;
     }
     .table { color: var(--muted); font-size: 14px; }
-    ul { list-style: none; margin: 0; padding: 0; }
+    .when { font-size: 13px; color: var(--muted); }
+    ul { list-style: none; margin: 0; padding: 0; flex: 1; }
     li {
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      padding: 6px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--line);
-      font-size: 15px;
+      font-size: 16px;
     }
     li:last-child { border-bottom: 0; }
-    .qty { color: var(--muted); min-width: 2.2em; }
+    .qty { color: var(--muted); min-width: 2.2em; font-variant-numeric: tabular-nums; }
+    button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #f4efe7;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
     .err { color: #7a332e; padding: 0 22px; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Theke</h1>
-      <p class="meta" id="source">Neueste Bestellung links</p>
+      <h1>Theke <span class="count" id="count" hidden>0</span></h1>
+      <p class="meta" id="source">Neueste Bestellung links · Erledigt geht zur Kasse</p>
     </div>
-    <p class="meta"><a href="index.html">Speisekarte</a> · <a href="kasse.html">Kasse</a></p>
+    <p class="meta nav">
+      <a href="kasse.html">Kasse</a>
+      <a href="editor.html">Editor</a>
+      <a href="index.html">Karte</a>
+    </p>
   </header>
   <p class="err" id="err" hidden></p>
   <main id="board"></main>
@@ -123,20 +164,45 @@
     const board = document.getElementById("board");
     const err = document.getElementById("err");
     const source = document.getElementById("source");
+    const countEl = document.getElementById("count");
     const euro = (cents) => `${(cents / 100).toFixed(2).replace(".", ",")}\u00a0€`;
+    let known = new Set();
+
+    function ageLabel(iso) {
+      if (!iso) return "";
+      const ms = Date.now() - new Date(iso).getTime();
+      if (!Number.isFinite(ms) || ms < 0) return "";
+      const min = Math.floor(ms / 60000);
+      if (min < 1) return "gerade eben";
+      if (min === 1) return "vor 1 Min.";
+      return `vor ${min} Min.`;
+    }
+
+    function waiting(orders) {
+      return orders
+        .filter((order) => !order.status || order.status === "neu")
+        .sort((a, b) => new Date(b.created || 0) - new Date(a.created || 0));
+    }
 
     function paint(orders) {
-      const open = orders.filter((order) => order.status !== "done");
+      const open = waiting(orders);
+      countEl.hidden = !open.length;
+      countEl.textContent = String(open.length);
       if (!open.length) {
-        board.innerHTML = `<p class="empty">Keine Bestellungen</p>`;
+        board.innerHTML = `<p class="empty">Keine offenen Bestellungen</p>`;
+        known = new Set();
         return;
       }
-      board.innerHTML = open.map((order) => `
-        <article data-id="${order.id}">
+      const nextKnown = new Set(open.map((order) => order.id));
+      board.innerHTML = open.map((order) => {
+        const fresh = known.size && !known.has(order.id);
+        return `
+        <article data-id="${order.id}" class="${fresh ? "fresh" : ""}">
           <div class="top">
             <span class="no">${order.no}</span>
             <span class="table">Tisch ${order.table}</span>
           </div>
+          <p class="when">${ageLabel(order.created)}</p>
           <ul>
             ${(order.lines || []).map((line) => `
               <li>
@@ -146,9 +212,10 @@
             `).join("")}
           </ul>
           <p class="table">Summe ${euro(order.total || 0)}</p>
-          <button type="button" data-action="done" style="min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer">Erledigt</button>
-        </article>
-      `).join("");
+          <button type="button" data-action="done">Erledigt</button>
+        </article>`;
+      }).join("");
+      known = nextKnown;
     }
 
     async function refresh() {
@@ -156,9 +223,11 @@
         const orders = await SchmidOrders.list();
         err.hidden = true;
         const base = SchmidOrders.apiBase();
-        source.textContent = base ? `Live · neueste links` : "Lokal · neueste links";
+        source.textContent = base
+          ? "Live · neueste links · Erledigt geht zur Kasse"
+          : "Lokal · neueste links · Erledigt geht zur Kasse";
         paint(orders);
-      } catch (e) {
+      } catch (_) {
         err.hidden = false;
         err.textContent = "Bestellungen nicht erreichbar. Im Café serve.py starten.";
       }
@@ -166,19 +235,21 @@
 
     board.addEventListener("click", async (event) => {
       const button = event.target.closest("[data-action='done']");
-      if (!button) return;
+      if (!button || button.disabled) return;
       const card = button.closest("[data-id]");
+      button.disabled = true;
       try {
         await SchmidOrders.setStatus(card.dataset.id, "done");
         await refresh();
       } catch (_) {
         err.hidden = false;
         err.textContent = "Konnte nicht erledigt werden.";
+        button.disabled = false;
       }
     });
 
     refresh();
-    setInterval(refresh, 4000);
+    setInterval(refresh, 3000);
   </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Shared order API for Gastkarte and Theke. */
+/* Shared order API for Gastkarte, Theke und Kasse. */
 (function (global) {
   const STORAGE_KEY = "schmid-orders-v1";
 
@@ -27,7 +27,7 @@
     const payload = {
       ...order,
       id: order.id || `o${Date.now()}`,
-      status: "neu",
+      status: order.status || "neu",
       created: order.created || new Date().toISOString(),
     };
     if (base) {
@@ -41,7 +41,7 @@
     }
     const list = localAll();
     list.unshift(payload);
-    localSave(list.slice(0, 80));
+    localSave(list.slice(0, 200));
     return payload;
   }
 

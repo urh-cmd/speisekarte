@@ -163,18 +163,19 @@
   <header>
     <div>
       <h1>Editor</h1>
-      <p class="meta"><a href="index.html">Speisekarte</a> · <a href="theke.html">Theke</a></p>
+      <p class="meta"><a href="index.html">Karte</a> · <a href="theke.html">Theke</a> · <a href="kasse.html">Kasse</a></p>
     </div>
     <div class="actions" id="toolbar" hidden>
       <button type="button" id="reload">Neu laden</button>
       <button type="button" id="download">JSON sichern</button>
       <button type="button" class="primary" id="save">Speichern</button>
+      <button type="button" id="logout">Abmelden</button>
     </div>
   </header>
 
   <section class="gate" id="gate">
     <h2>PIN</h2>
-    <p>Personal: nur aktiv/inaktiv. Admin: Preise, Texte, neu anlegen.</p>
+    <p>Personal: Gerichte aktiv/inaktiv. Admin: Preise, Texte, Tische, neu anlegen. Speichern braucht den Café-Server (<code>serve.py</code>).</p>
     <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" placeholder="PIN" />
     <p class="status" id="gateStatus"></p>
     <button type="button" class="primary" id="unlock" style="margin-top:12px;width:100%">Öffnen</button>
@@ -367,7 +368,7 @@
         });
         if (!res.ok) throw new Error("Server speichert nicht. JSON-Download nutzen oder serve.py starten.");
         dirty = false;
-        setStatus("Gespeichert in karte.json. Speisekarte neu laden.");
+        setStatus("Gespeichert. Speisekarte und Geräte einmal neu laden.");
       } catch (err) {
         const blob = new Blob([payload], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -376,7 +377,7 @@
         a.download = "karte.json";
         a.click();
         URL.revokeObjectURL(url);
-        setStatus(String(err.message || err) + " Datei wurde heruntergeladen.", true);
+        setStatus(`${err.message || err} Backup als Download gespeichert.`, true);
       }
     }
 
@@ -406,9 +407,21 @@
       setStatus("Neu geladen");
     });
 
-    for (const id of ["place", "dated", "tableCount", "editorPin"]) {
+    for (const id of ["place", "dated", "tableCount", "editorPin", "staffPin"]) {
       document.getElementById(id).addEventListener("input", markDirty);
     }
+
+    document.getElementById("logout").addEventListener("click", () => {
+      sessionStorage.removeItem(PIN_KEY);
+      sessionStorage.removeItem(ROLE_KEY);
+      location.reload();
+    });
+
+    window.addEventListener("beforeunload", (event) => {
+      if (!dirty) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
 
     tabs.addEventListener("click", (event) => {
       const button = event.target.closest("[data-cat]");

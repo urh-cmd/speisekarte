@@ -29,6 +29,7 @@
       --ink: #211c17;
       --muted: #6e655c;
       --line: #ddd4c6;
+      --ok: #2f5d3a;
       --serif: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
       --sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
     }
@@ -41,13 +42,18 @@
       font-family: var(--sans);
       line-height: 1.4;
     }
-    header {
+    header.app {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
       padding: 16px 22px;
       border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(243, 238, 230, 0.96);
+      backdrop-filter: blur(10px);
+      z-index: 2;
     }
     h1 {
       margin: 0;
@@ -56,27 +62,71 @@
       font-size: 28px;
       letter-spacing: -0.03em;
     }
-    .meta { color: var(--muted); font-size: 14px; }
+    .meta { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
     .meta a { color: inherit; }
+    .nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
     main {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-      padding: 18px 22px 28px;
+      gap: 18px;
+      padding: 18px 22px 40px;
+      max-width: 920px;
     }
-    article {
-      padding: 16px;
+    .table-block {
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 18px;
       background: #fff;
+      overflow: hidden;
     }
-    article h2 {
+    .table-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #faf7f2;
+    }
+    .table-head h2 {
       margin: 0;
       font-family: var(--serif);
       font-weight: 500;
-      font-size: 22px;
+      font-size: 24px;
+      letter-spacing: -0.03em;
     }
-    ul { list-style: none; margin: 12px 0 0; padding: 0; }
+    .table-sum {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .bons { display: grid; gap: 0; }
+    .bon {
+      padding: 14px 16px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .bon:last-child { border-bottom: 0; }
+    .bon-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .bon-no {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 500;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge.ready { border-color: #c6d7c8; color: var(--ok); background: #eef5ef; }
+    ul { list-style: none; margin: 0; padding: 0; }
     li {
       display: flex;
       justify-content: space-between;
@@ -85,24 +135,58 @@
       border-bottom: 1px solid var(--line);
       font-size: 14px;
     }
-    .total {
+    li:last-child { border-bottom: 0; }
+    .bon-foot {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      margin-top: 12px;
-      font-weight: 500;
-      font-size: 16px;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
     }
-    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px; font-family: var(--serif); font-size: 22px; }
+    .total { font-weight: 500; font-variant-numeric: tabular-nums; }
+    button {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #f4efe7;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 48px 12px;
+      font-family: var(--serif);
+      font-size: 22px;
+    }
     .err { color: #7a332e; padding: 0 22px; }
+    @media (max-width: 640px) {
+      main { padding: 14px; }
+      .table-head, .bon-foot { align-items: stretch; }
+      .table-head button, .bon-foot button { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <header class="app">
     <div>
       <h1>Kasse</h1>
-      <p class="meta">Abrechnung nach Tisch · getrennt zahlen</p>
+      <p class="meta" id="source">Bons je Tisch · einzeln oder Tisch gesamt</p>
     </div>
-    <p class="meta"><a href="theke.html">Theke</a> · <a href="index.html">Speisekarte</a></p>
+    <p class="meta nav">
+      <a href="theke.html">Theke</a>
+      <a href="editor.html">Editor</a>
+      <a href="index.html">Karte</a>
+    </p>
   </header>
   <p class="err" id="err" hidden></p>
   <main id="board"></main>
@@ -110,53 +194,76 @@
   <script>
     const board = document.getElementById("board");
     const err = document.getElementById("err");
+    const source = document.getElementById("source");
     const euro = (cents) => `${(cents / 100).toFixed(2).replace(".", ",")}\u00a0€`;
 
-    function mergeLines(lines) {
-      const map = new Map();
-      for (const line of lines) {
-        const key = `${line.name}|${line.note || ""}`;
-        const prev = map.get(key);
-        if (prev) {
-          prev.qty += line.qty;
-          prev.amount += line.amount;
-        } else map.set(key, { ...line });
-      }
-      return [...map.values()];
+    function clock(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function statusLabel(status) {
+      if (status === "done") return `<span class="badge ready">fertig</span>`;
+      return `<span class="badge">offen</span>`;
+    }
+
+    function unpaid(orders) {
+      return orders.filter((order) => order.status !== "paid");
     }
 
     function paint(orders) {
-      const open = orders.filter((order) => order.status !== "paid");
+      const open = unpaid(orders);
       const byTable = new Map();
       for (const order of open) {
-        const table = order.table || "?";
+        const table = String(order.table || "?");
         if (!byTable.has(table)) byTable.set(table, []);
         byTable.get(table).push(order);
       }
-      const tables = [...byTable.entries()].sort((a, b) => Number(a[0]) - Number(b[0]));
+      const tables = [...byTable.entries()].sort((a, b) => Number(a[0]) - Number(b[0]) || String(a[0]).localeCompare(String(b[0])));
       if (!tables.length) {
         board.innerHTML = `<p class="empty">Keine offenen Tische</p>`;
         return;
       }
       board.innerHTML = tables.map(([table, list]) => {
-        const lines = mergeLines(list.flatMap((order) => order.lines || []));
-        const total = list.reduce((sum, order) => sum + (order.total || 0), 0);
-        const nos = list.map((order) => order.no).join(", ");
+        const sorted = [...list].sort((a, b) => Number(a.no) - Number(b.no));
+        const total = sorted.reduce((sum, order) => sum + (order.total || 0), 0);
         return `
-          <article data-table="${table}">
-            <h2>Tisch ${table}</h2>
-            <p class="meta">Bons ${nos}</p>
-            <ul>
-              ${lines.map((line) => `
-                <li>
-                  <span>${line.qty}× ${line.name}${line.note ? ` · ${line.note}` : ""}</span>
-                  <span>${euro(line.amount)}</span>
-                </li>
+          <section class="table-block" data-table="${table}">
+            <div class="table-head">
+              <div>
+                <h2>Tisch ${table}</h2>
+                <p class="meta">${sorted.length} Bon${sorted.length === 1 ? "" : "s"}</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+                <span class="table-sum">${euro(total)}</span>
+                <button type="button" class="primary" data-action="pay-table" data-table="${table}">Tisch bezahlt</button>
+              </div>
+            </div>
+            <div class="bons">
+              ${sorted.map((order) => `
+                <article class="bon" data-id="${order.id}">
+                  <div class="bon-top">
+                    <span class="bon-no">Bon ${order.no}</span>
+                    <span class="meta">${clock(order.created)} ${statusLabel(order.status)}</span>
+                  </div>
+                  <ul>
+                    ${(order.lines || []).map((line) => `
+                      <li>
+                        <span>${line.qty}× ${line.name}${line.note ? ` · ${line.note}` : ""}</span>
+                        <span>${euro(line.amount)}</span>
+                      </li>
+                    `).join("")}
+                  </ul>
+                  <div class="bon-foot">
+                    <span class="total">Summe ${euro(order.total || 0)}</span>
+                    <button type="button" data-action="pay-bon" data-id="${order.id}">Bon bezahlt</button>
+                  </div>
+                </article>
               `).join("")}
-            </ul>
-            <p class="total"><span>Summe</span><span>${euro(total)}</span></p>
-            <button type="button" data-action="pay" data-table="${table}" style="margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--ink);color:#f4efe7;font:inherit;cursor:pointer">Bezahlt</button>
-          </article>`;
+            </div>
+          </section>`;
       }).join("");
     }
 
@@ -164,26 +271,42 @@
       try {
         const orders = await SchmidOrders.list();
         err.hidden = true;
+        const base = SchmidOrders.apiBase();
+        source.textContent = base
+          ? "Live · Bons je Tisch · einzeln oder Tisch gesamt"
+          : "Lokal · Bons je Tisch · einzeln oder Tisch gesamt";
         paint(orders);
       } catch (_) {
         err.hidden = false;
-        err.textContent = "Kasse nicht erreichbar. serve.py starten.";
+        err.textContent = "Kasse nicht erreichbar. Im Café serve.py starten.";
       }
     }
 
+    async function payIds(ids) {
+      for (const id of ids) {
+        await SchmidOrders.setStatus(id, "paid");
+      }
+      await refresh();
+    }
+
     board.addEventListener("click", async (event) => {
-      const button = event.target.closest("[data-action='pay']");
-      if (!button) return;
-      const table = button.dataset.table;
+      const button = event.target.closest("[data-action]");
+      if (!button || button.disabled) return;
+      button.disabled = true;
       try {
-        const orders = await SchmidOrders.list();
-        for (const order of orders.filter((entry) => String(entry.table) === String(table) && entry.status !== "paid")) {
-          await SchmidOrders.setStatus(order.id, "paid");
+        if (button.dataset.action === "pay-bon") {
+          await payIds([button.dataset.id]);
+        } else if (button.dataset.action === "pay-table") {
+          const table = button.dataset.table;
+          const orders = unpaid(await SchmidOrders.list())
+            .filter((order) => String(order.table) === String(table))
+            .map((order) => order.id);
+          await payIds(orders);
         }
-        await refresh();
       } catch (_) {
         err.hidden = false;
         err.textContent = "Bezahlen fehlgeschlagen.";
+        button.disabled = false;
       }
     });
 
