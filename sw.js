@@ -1,4 +1,4 @@
-const CACHE = "schmid-karte-29";
+const CACHE = "schmid-karte-30";
 const FILES = [
   "./index.html",
   "./karte.json",
@@ -17,9 +17,8 @@ const FILES = [
   "./fonts/wix-text-600.woff2",
   "./bilder/logo-black.png",
   "./bilder/logo-aehre.png",
-  "./bilder/holm-cappuccino.jpg",
-  "./bilder/holm-croissant.jpg",
   "./bilder/schmid-fruehstueck.jpg",
+  "./bilder/holm-croissant.jpg",
   "./bilder/holm-lauge.jpg",
   "./bilder/holm-pflaume.jpg",
   "./bilder/bayerisch.jpg",
@@ -30,6 +29,37 @@ const FILES = [
   "./bilder/orangensaft.jpg",
   "./bilder/weissbier.jpg",
   "./bilder/weisswein.jpg",
+  "./bilder/kaffee.jpg",
+  "./bilder/cappuccino.jpg",
+  "./bilder/latte.jpg",
+  "./bilder/milchkaffee.jpg",
+  "./bilder/macchiato.jpg",
+  "./bilder/espresso-doppelt.jpg",
+  "./bilder/schoko.jpg",
+  "./bilder/milch-honig.jpg",
+  "./bilder/tee.jpg",
+  "./bilder/morgen.jpg",
+  "./bilder/spezial.jpg",
+  "./bilder/maucher.jpg",
+  "./bilder/vital.jpg",
+  "./bilder/zwei.jpg",
+  "./bilder/storchen.jpg",
+  "./bilder/obst.jpg",
+  "./bilder/kuchen.jpg",
+  "./bilder/sahne.jpg",
+  "./bilder/butterkrem.jpg",
+  "./bilder/sacher.jpg",
+  "./bilder/roulade.jpg",
+  "./bilder/plunder.jpg",
+  "./bilder/cola.jpg",
+  "./bilder/fanta.jpg",
+  "./bilder/spezi.jpg",
+  "./bilder/aperol.jpg",
+  "./bilder/aperol-spritz.jpg",
+  "./bilder/hugo.jpg",
+  "./bilder/prosecco-glas.jpg",
+  "./bilder/baileys.jpg",
+  "./bilder/ramazzotti.jpg",
 ];
 
 self.addEventListener("install", (event) => {
@@ -41,7 +71,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
-    ).then(() => self.clients.claim())
+        .then(() => self.clients.claim())
+    )
   );
 });
 

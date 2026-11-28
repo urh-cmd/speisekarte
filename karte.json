@@ -43,7 +43,8 @@
         "1 Semmel",
         "1 Butter",
         "1 Fruchtaufstrich oder 1 Honig"
-      ]
+      ],
+      "image": "bilder/morgen.jpg"
     },
     {
       "id": "schmid",
@@ -93,7 +94,8 @@
         "1 Butter",
         "Bircher Müsli oder Obstsalat",
         "1 Glas frisch gepresster Orangensaft"
-      ]
+      ],
+      "image": "bilder/spezial.jpg"
     },
     {
       "id": "maucher",
@@ -111,7 +113,8 @@
         "Schinken",
         "Salami",
         "1 Kalbsleberwurst"
-      ]
+      ],
+      "image": "bilder/maucher.jpg"
     },
     {
       "id": "vital",
@@ -130,7 +133,8 @@
         "Frischkäse",
         "Bircher Müsli oder Obstsalat",
         "1 Glas frisch gepresster Orangensaft"
-      ]
+      ],
+      "image": "bilder/vital.jpg"
     },
     {
       "id": "zwei",
@@ -205,7 +209,8 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "bilder/zwei.jpg"
     },
     {
       "id": "freundinnen",
@@ -249,7 +254,8 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "bilder/zwei.jpg"
     },
     {
       "id": "smoothie",
@@ -293,7 +299,8 @@
         "Tomate-Mozzarella",
         "Antipasti Tomate",
         "2 Butter"
-      ]
+      ],
+      "image": "bilder/storchen.jpg"
     },
     {
       "id": "franzoesisch",
@@ -409,7 +416,8 @@
       "cat": "fruehstueck",
       "name": "Obstsalat",
       "price": 320,
-      "size": "eine Portion"
+      "size": "eine Portion",
+      "image": "bilder/obst.jpg"
     },
     {
       "id": "kaese",
@@ -517,7 +525,8 @@
       "id": "kuchen",
       "cat": "kuchen",
       "name": "Gebackener Kuchen",
-      "price": 370
+      "price": 370,
+      "image": "bilder/kuchen.jpg"
     },
     {
       "id": "sahne",
@@ -543,13 +552,15 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "bilder/sahne.jpg"
     },
     {
       "id": "butterkrem",
       "cat": "kuchen",
       "name": "Butterkremtorte",
-      "price": 390
+      "price": 390,
+      "image": "bilder/butterkrem.jpg"
     },
     {
       "id": "prinz",
@@ -562,7 +573,8 @@
       "id": "sacher",
       "cat": "kuchen",
       "name": "Sachertorte",
-      "price": 390
+      "price": 390,
+      "image": "bilder/sacher.jpg"
     },
     {
       "id": "obstkuchen",
@@ -577,13 +589,15 @@
       "id": "roulade",
       "cat": "kuchen",
       "name": "Sahne- oder Butterkremroulade",
-      "price": 390
+      "price": 390,
+      "image": "bilder/roulade.jpg"
     },
     {
       "id": "plunder",
       "cat": "kuchen",
       "name": "Plundergebäck",
-      "price": 290
+      "price": 290,
+      "image": "bilder/plunder.jpg"
     },
     {
       "id": "kaffee-klein",
@@ -594,7 +608,8 @@
         9
       ],
       "option": "koffein",
-      "hint": "auch ohne Koffein"
+      "hint": "auch ohne Koffein",
+      "image": "bilder/kaffee.jpg"
     },
     {
       "id": "kaffee-gross",
@@ -605,7 +620,8 @@
         9
       ],
       "option": "koffein",
-      "hint": "auch ohne Koffein"
+      "hint": "auch ohne Koffein",
+      "image": "bilder/kaffee.jpg"
     },
     {
       "id": "cap-klein",
@@ -614,7 +630,8 @@
       "price": 350,
       "codes": [
         9
-      ]
+      ],
+      "image": "bilder/cappuccino.jpg"
     },
     {
       "id": "cap-gross",
@@ -624,7 +641,7 @@
       "codes": [
         9
       ],
-      "image": "bilder/holm-cappuccino.jpg"
+      "image": "bilder/cappuccino.jpg"
     },
     {
       "id": "milchkaffee",
@@ -633,7 +650,8 @@
       "price": 430,
       "codes": [
         9
-      ]
+      ],
+      "image": "bilder/milchkaffee.jpg"
     },
     {
       "id": "latte",
@@ -642,7 +660,8 @@
       "price": 430,
       "codes": [
         9
-      ]
+      ],
+      "image": "bilder/latte.jpg"
     },
     {
       "id": "macchiato",
@@ -651,7 +670,8 @@
       "price": 390,
       "codes": [
         9
-      ]
+      ],
+      "image": "bilder/macchiato.jpg"
     },
     {
       "id": "espresso",
@@ -670,47 +690,54 @@
       "price": 350,
       "codes": [
         9
-      ]
+      ],
+      "image": "bilder/espresso-doppelt.jpg"
     },
     {
       "id": "schoko",
       "cat": "heiss",
       "name": "Heiße Schokolade",
-      "price": 370
+      "price": 370,
+      "image": "bilder/schoko.jpg"
     },
     {
       "id": "milch-honig",
       "cat": "heiss",
       "name": "Heiße Milch mit Honig",
-      "price": 270
+      "price": 270,
+      "image": "bilder/milch-honig.jpg"
     },
     {
       "id": "darjeeling",
       "cat": "heiss",
       "name": "Darjeeling Royal Second Flash",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "assam",
       "cat": "heiss",
       "name": "Assam Special Broken",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "gruen",
       "cat": "heiss",
       "name": "Grüntee Asia Superior",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "kraeuter",
       "cat": "heiss",
       "name": "Kräutergarten",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "minze",
@@ -725,49 +752,56 @@
       "cat": "heiss",
       "name": "Rooibos Vanilla",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "apfeltee",
       "cat": "heiss",
       "name": "Apfel Früchte",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "beeren",
       "cat": "heiss",
       "name": "Sommerbeeren",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "saison",
       "cat": "heiss",
       "name": "Tee der Saison",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "orange7",
       "cat": "heiss",
       "name": "Orange 7 Vitamine",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "kamille",
       "cat": "heiss",
       "name": "Kamille",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "kamin",
       "cat": "heiss",
       "name": "Kaminfeuer",
       "price": 260,
-      "hidden": true
+      "hidden": true,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "cola",
@@ -778,7 +812,8 @@
       "codes": [
         1,
         9
-      ]
+      ],
+      "image": "bilder/cola.jpg"
     },
     {
       "id": "fanta",
@@ -789,7 +824,8 @@
       "codes": [
         1,
         3
-      ]
+      ],
+      "image": "bilder/fanta.jpg"
     },
     {
       "id": "spezi",
@@ -801,7 +837,8 @@
         1,
         3,
         9
-      ]
+      ],
+      "image": "bilder/spezi.jpg"
     },
     {
       "id": "naturell",
@@ -908,27 +945,31 @@
       "id": "hugo",
       "cat": "alkohol",
       "name": "Hugo",
-      "price": 650
+      "price": 650,
+      "image": "bilder/hugo.jpg"
     },
     {
       "id": "aperol",
       "cat": "alkohol",
       "name": "Aperol Spritz",
-      "price": 650
+      "price": 650,
+      "image": "bilder/aperol-spritz.jpg"
     },
     {
       "id": "prosecco-glas",
       "cat": "alkohol",
       "name": "Prosecco, Zonin",
       "size": "0,1 l",
-      "price": 350
+      "price": 350,
+      "image": "bilder/prosecco-glas.jpg"
     },
     {
       "id": "prosecco-flasche",
       "cat": "alkohol",
       "name": "Prosecco, Zonin",
       "size": "Flasche 0,75 l",
-      "price": 1900
+      "price": 1900,
+      "image": "bilder/prosecco-glas.jpg"
     },
     {
       "id": "sekt",
@@ -942,14 +983,16 @@
       "cat": "alkohol",
       "name": "Ramazzotti",
       "size": "4 cl",
-      "price": 370
+      "price": 370,
+      "image": "bilder/ramazzotti.jpg"
     },
     {
       "id": "baileys",
       "cat": "alkohol",
       "name": "Baileys Original",
       "size": "4 cl",
-      "price": 370
+      "price": 370,
+      "image": "bilder/baileys.jpg"
     },
     {
       "id": "salz-likoer",
@@ -1021,20 +1064,23 @@
       "id": "schwarztee",
       "cat": "heiss",
       "name": "Schwarztee",
-      "price": 340
+      "price": 340,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "gruentee",
       "cat": "heiss",
       "name": "Grüntee",
-      "price": 340
+      "price": 340,
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "teesorten",
       "cat": "heiss",
       "name": "Verschiedene Teesorten",
       "price": 340,
-      "hint": "Kräutergarten, Pfefferminz, Rooibos Vanilla, Apfel Früchte, Sommerbeeren, Tee der Saison, Orange 7 Vitamine, Kamille, Kaminfeuer"
+      "hint": "Kräutergarten, Pfefferminz, Rooibos Vanilla, Apfel Früchte, Sommerbeeren, Tee der Saison, Orange 7 Vitamine, Kamille, Kaminfeuer",
+      "image": "bilder/tee.jpg"
     },
     {
       "id": "wein-glas",
