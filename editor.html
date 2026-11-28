@@ -174,7 +174,7 @@
 
   <section class="gate" id="gate">
     <h2>PIN</h2>
-    <p>Nur für die Karte im Café. Standard-PIN steht in der Kartendatei.</p>
+    <p>Personal: nur aktiv/inaktiv. Admin: Preise, Texte, neu anlegen.</p>
     <input type="password" id="pin" inputmode="numeric" autocomplete="current-password" placeholder="PIN" />
     <p class="status" id="gateStatus"></p>
     <button type="button" class="primary" id="unlock" style="margin-top:12px;width:100%">Öffnen</button>
@@ -182,7 +182,7 @@
 
   <main id="app" hidden>
     <p class="status" id="status"></p>
-    <div class="settings">
+    <div class="settings" id="settings">
       <label>Standort
         <input type="text" id="place" />
       </label>
@@ -192,9 +192,16 @@
       <label>Tischanzahl
         <input type="number" id="tableCount" min="1" max="40" />
       </label>
-      <label>Editor-PIN
+      <label>Admin-PIN
         <input type="text" id="editorPin" inputmode="numeric" />
       </label>
+      <label>Personal-PIN
+        <input type="text" id="staffPin" inputmode="numeric" />
+      </label>
+    </div>
+    <div class="actions" style="margin-bottom:12px">
+      <button type="button" id="addItem" class="primary">Neu anlegen</button>
+      <span class="meta" id="roleLabel"></span>
     </div>
     <div class="tabs" id="tabs"></div>
     <div class="row head">
@@ -209,9 +216,11 @@
 
   <script>
     const PIN_KEY = "schmid-editor-ok";
+    const ROLE_KEY = "schmid-editor-role";
     let karte = null;
     let cat = "fruehstueck";
     let dirty = false;
+    let role = "staff";
 
     const gate = document.getElementById("gate");
     const app = document.getElementById("app");
@@ -251,13 +260,19 @@
       document.getElementById("dated").value = karte.dated || "";
       document.getElementById("tableCount").value = karte.tableCount || 12;
       document.getElementById("editorPin").value = karte.editorPin || "";
+      document.getElementById("staffPin").value = karte.staffPin || "";
+      document.getElementById("settings").hidden = role !== "admin";
+      document.getElementById("addItem").hidden = role !== "admin";
+      document.getElementById("roleLabel").textContent = role === "admin" ? "Admin" : "Personal";
     }
 
     function readSettings() {
+      if (role !== "admin") return;
       karte.place = document.getElementById("place").value.trim();
       karte.dated = document.getElementById("dated").value;
       karte.tableCount = Math.max(1, Math.min(40, Number(document.getElementById("tableCount").value) || 12));
       karte.editorPin = document.getElementById("editorPin").value.trim() || "1909";
+      karte.staffPin = document.getElementById("staffPin").value.trim() || "1111";
       localStorage.setItem("schmid-table-count", String(karte.tableCount));
     }
 
@@ -269,16 +284,17 @@
 
     function paintList() {
       const rows = (karte.items || []).filter((item) => item.cat === cat);
+      const admin = role === "admin";
       list.innerHTML = rows.map((item) => `
         <div class="row${item.hidden ? " hidden-item" : ""}" data-id="${item.id}">
           <div class="name-wrap">
-            <input type="text" data-field="name" value="${escapeAttr(item.name || "")}" />
+            <input type="text" data-field="name" value="${escapeAttr(item.name || "")}" ${admin ? "" : "readonly"} />
             <small>${item.id}${item.days ? ` · nur Tage ${item.days.join(",")}` : ""}${item.image ? ` · ${item.image}` : ""}</small>
           </div>
-          <input class="price" type="text" inputmode="decimal" data-field="price" value="${euro(item.price || 0)}" />
-          <input type="text" data-field="size" value="${escapeAttr(item.size || "")}" placeholder="—" />
+          <input class="price" type="text" inputmode="decimal" data-field="price" value="${euro(item.price || 0)}" ${admin ? "" : "readonly"} />
+          <input type="text" data-field="size" value="${escapeAttr(item.size || "")}" placeholder="—" ${admin ? "" : "readonly"} />
           <label><input type="checkbox" data-field="active" ${item.hidden ? "" : "checked"} /></label>
-          <button type="button" data-action="focus" title="Bildpfad">🖼</button>
+          <button type="button" data-action="focus" title="Bildpfad" ${admin ? "" : "hidden"}>Bild</button>
         </div>
       `).join("") || `<p class="meta">Keine Gerichte in dieser Kategorie.</p>`;
     }
@@ -305,17 +321,38 @@
       try {
         if (!karte) await loadKarte();
         const pin = document.getElementById("pin").value.trim();
-        if (pin !== String(karte.editorPin || "1909")) {
+        if (pin === String(karte.editorPin || "1909")) role = "admin";
+        else if (pin === String(karte.staffPin || "1111")) role = "staff";
+        else {
           gateStatus.textContent = "PIN falsch";
           gateStatus.className = "status err";
           return;
         }
         sessionStorage.setItem(PIN_KEY, "1");
+        sessionStorage.setItem(ROLE_KEY, role);
         openApp();
       } catch (err) {
         gateStatus.textContent = String(err.message || err);
         gateStatus.className = "status err";
       }
+    }
+
+    function addItem() {
+      if (role !== "admin") return;
+      const name = prompt("Name des neuen Gerichts");
+      if (!name) return;
+      const id = name.toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 24) || `neu-${Date.now()}`;
+      if (karte.items.some((item) => item.id === id)) {
+        setStatus("ID existiert schon", true);
+        return;
+      }
+      karte.items.push({ id, cat, name: name.trim(), price: 0 });
+      paintList();
+      markDirty();
     }
 
     async function save() {
@@ -381,7 +418,10 @@
       paintList();
     });
 
+    document.getElementById("addItem").addEventListener("click", addItem);
+
     list.addEventListener("input", (event) => {
+      if (role !== "admin") return;
       const field = event.target.dataset.field;
       const row = event.target.closest("[data-id]");
       if (!field || !row) return;
@@ -413,7 +453,7 @@
 
     list.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action='focus']");
-      if (!button) return;
+      if (!button || role !== "admin") return;
       const row = button.closest("[data-id]");
       const item = itemById(row.dataset.id);
       const next = prompt("Bildpfad (z. B. bilder/spezial.jpg)", item.image || "");
@@ -428,6 +468,7 @@
     (async () => {
       try {
         await loadKarte();
+        role = sessionStorage.getItem(ROLE_KEY) || "staff";
         if (sessionStorage.getItem(PIN_KEY) === "1") openApp();
       } catch (err) {
         gateStatus.textContent = String(err.message || err);

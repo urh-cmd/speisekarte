@@ -61,13 +61,15 @@
     .meta { color: var(--muted); font-size: 14px; }
     .meta a { color: inherit; }
     main {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 14px;
       padding: 18px 22px 28px;
+      overflow-x: auto;
+      align-items: stretch;
     }
     .empty {
-      grid-column: 1 / -1;
+      width: 100%;
       padding: 48px 12px;
       color: var(--muted);
       text-align: center;
@@ -75,6 +77,7 @@
       font-size: 22px;
     }
     article {
+      flex: 0 0 280px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -83,7 +86,6 @@
       border-radius: 16px;
       background: #fff;
     }
-    article.done { opacity: 0.45; }
     .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .no {
       font-family: var(--serif);
@@ -103,21 +105,6 @@
     }
     li:last-child { border-bottom: 0; }
     .qty { color: var(--muted); min-width: 2.2em; }
-    .actions { display: flex; gap: 8px; margin-top: auto; }
-    .actions button {
-      min-height: 44px;
-      flex: 1;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #fff;
-      font: inherit;
-      cursor: pointer;
-    }
-    .actions button.primary {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #f4efe7;
-    }
     .err { color: #7a332e; padding: 0 22px; }
   </style>
 </head>
@@ -125,9 +112,9 @@
   <header>
     <div>
       <h1>Theke</h1>
-      <p class="meta" id="source">Bestellungen</p>
+      <p class="meta" id="source">Neueste Bestellung links</p>
     </div>
-    <p class="meta"><a href="index.html">Speisekarte</a></p>
+    <p class="meta"><a href="index.html">Speisekarte</a> · <a href="kasse.html">Kasse</a></p>
   </header>
   <p class="err" id="err" hidden></p>
   <main id="board"></main>
@@ -140,17 +127,15 @@
 
     function paint(orders) {
       const open = orders.filter((order) => order.status !== "done");
-      const done = orders.filter((order) => order.status === "done").slice(0, 6);
-      const list = [...open, ...done];
-      if (!list.length) {
+      if (!open.length) {
         board.innerHTML = `<p class="empty">Keine Bestellungen</p>`;
         return;
       }
-      board.innerHTML = list.map((order) => `
-        <article class="${order.status === "done" ? "done" : ""}" data-id="${order.id}">
+      board.innerHTML = open.map((order) => `
+        <article data-id="${order.id}">
           <div class="top">
             <span class="no">${order.no}</span>
-            <span class="table">Tisch ${order.table}${order.status === "doing" ? " · in Arbeit" : order.status === "done" ? " · fertig" : ""}</span>
+            <span class="table">Tisch ${order.table}</span>
           </div>
           <ul>
             ${(order.lines || []).map((line) => `
@@ -161,10 +146,7 @@
             `).join("")}
           </ul>
           <p class="table">Summe ${euro(order.total || 0)}</p>
-          <div class="actions">
-            ${order.status === "neu" ? `<button type="button" class="primary" data-action="doing">In Arbeit</button>` : ""}
-            ${order.status !== "done" ? `<button type="button" data-action="done">Fertig</button>` : ""}
-          </div>
+          <button type="button" data-action="done" style="min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer">Erledigt</button>
         </article>
       `).join("");
     }
@@ -174,7 +156,7 @@
         const orders = await SchmidOrders.list();
         err.hidden = true;
         const base = SchmidOrders.apiBase();
-        source.textContent = base ? `Live · ${base}` : "Lokal auf diesem Gerät";
+        source.textContent = base ? `Live · neueste links` : "Lokal · neueste links";
         paint(orders);
       } catch (e) {
         err.hidden = false;
@@ -183,15 +165,15 @@
     }
 
     board.addEventListener("click", async (event) => {
-      const button = event.target.closest("[data-action]");
+      const button = event.target.closest("[data-action='done']");
       if (!button) return;
       const card = button.closest("[data-id]");
       try {
-        await SchmidOrders.setStatus(card.dataset.id, button.dataset.action === "doing" ? "doing" : "done");
+        await SchmidOrders.setStatus(card.dataset.id, "done");
         await refresh();
       } catch (_) {
         err.hidden = false;
-        err.textContent = "Status konnte nicht gesetzt werden.";
+        err.textContent = "Konnte nicht erledigt werden.";
       }
     });
 

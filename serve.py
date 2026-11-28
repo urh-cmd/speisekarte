@@ -110,5 +110,7 @@ if __name__ == "__main__":
     print(f"Theke:       http://127.0.0.1:{PORT}/theke.html", flush=True)
     print(f"Gespräch:    http://127.0.0.1:{PORT}/gespraech.html", flush=True)
     print(f"Editor:      http://127.0.0.1:{PORT}/editor.html", flush=True)
+    print(f"Kasse:       http://127.0.0.1:{PORT}/kasse.html", flush=True)
+    print(f"QR:          http://127.0.0.1:{PORT}/qr.html", flush=True)
     print("API:         POST/PUT /api/karte + /api/orders", flush=True)
     server.serve_forever()

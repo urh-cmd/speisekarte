@@ -535,7 +535,58 @@
       }
       .slip-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
     }
-    @media (any-pointer: coarse) and (orientation: portrait) {
+    /* Handy: Hochkant ist die Hauptansicht */
+    @media (max-width: 820px) {
+      body {
+        display: block;
+        overflow: auto;
+        background: var(--bg);
+      }
+      .device {
+        width: 100%;
+        min-height: 100svh;
+        height: auto;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      .rail {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 10px 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .rail button {
+        flex: 0 0 auto;
+        width: auto;
+        white-space: nowrap;
+        min-height: 40px;
+        padding: 8px 12px;
+      }
+      #menu { padding: 16px 16px 24px; max-height: none; }
+      .features { grid-template-columns: 1fr; }
+      .houses, .key { grid-template-columns: 1fr; }
+      aside {
+        border-top: 1px solid var(--line);
+        border-left: 0;
+        max-height: 42svh;
+      }
+      .turn { display: none !important; }
+      header {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+      }
+      .slip-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+      h1 { height: 40px; margin-left: 34px; }
+      h1 .word { height: 40px; }
+      h1 .aehre { height: 36px; left: -30px; top: 8px; }
+    }
+    @media (any-pointer: coarse) and (min-width: 821px) and (orientation: portrait) {
       .turn {
         display: flex;
         position: fixed;
@@ -804,6 +855,7 @@
       hell: { x: 16, y: 24, glass: "mass", tone: "gold", label: "Hell" },
       "prosecco-glas": { x: 34, y: 12, glass: "flute", tone: "pale", label: "Prosecco" },
       export: { x: 23, y: 40, glass: "mass", tone: "amber", label: "Export" },
+      "wein-glas": { x: 43, y: 29, glass: "wein", tone: "pale", label: "Wein" },
       pinot: { x: 43, y: 29, glass: "wein", tone: "pale", label: "Pinot" },
       "weiss-lounge": { x: 59, y: 16, glass: "wein", tone: "gold", label: "Lounge weiß" },
       hugo: { x: 84, y: 11, glass: "spritz", tone: "leaf", label: "Hugo" },
@@ -910,24 +962,49 @@
     }
 
     function defaults(item) {
-      return item.option === "koffein" ? { koffein: "mit" } : {};
+      const selected = item.option === "koffein" ? { koffein: "mit" } : {};
+      for (const choice of item.choices || []) {
+        selected[choice.id] = choice.options[0].id;
+      }
+      return selected;
+    }
+
+    function choiceLabels(item, selected) {
+      return (item.choices || []).map((choice) => {
+        const option = choice.options.find((entry) => entry.id === selected[choice.id]);
+        return option ? option.label : "";
+      }).filter(Boolean);
+    }
+
+    function sameSelection(a, b) {
+      return JSON.stringify(a || {}) === JSON.stringify(b || {});
     }
 
     function extra(item, selected) {
-      if (item.option !== "koffein") return { note: "", codes: item.codes || [] };
-      const decaf = selected.koffein === "ohne";
-      const codes = decaf ? (item.codes || []).filter((code) => code !== 9) : [...new Set([...(item.codes || []), 9])];
-      return { note: decaf ? "entkoffeiniert" : "", codes };
+      const notes = choiceLabels(item, selected || {});
+      let codes = [...(item.codes || [])];
+      if (item.option === "koffein") {
+        const decaf = selected.koffein === "ohne";
+        if (decaf) {
+          codes = codes.filter((code) => code !== 9);
+          notes.unshift("entkoffeiniert");
+        } else {
+          codes = [...new Set([...codes, 9])];
+        }
+      }
+      return { note: notes.join(" · "), codes };
     }
 
     function lineView(line) {
       const item = itemById(line.id);
       const picked = extra(item, line.selected);
       return {
+        id: item.id,
         name: item.name,
         note: picked.note,
         qty: line.qty,
         amount: item.price * line.qty,
+        selected: { ...(line.selected || {}) },
       };
     }
 
@@ -995,7 +1072,7 @@
         ["gehaltvoll", "Gehaltvoll"],
         ["frei", "Alkoholfrei"],
       ];
-      const marks = Object.entries(spots).map(([id, spot]) => `
+      const marks = Object.entries(spots).filter(([id]) => itemById(id)).map(([id, spot]) => `
         <button type="button" class="glass${drinkOn(spot) ? "" : " is-dim"}" data-action="open" data-id="${id}" style="left:${spot.x}%;top:${spot.y}%">
           <span class="tone-${spot.tone}">${glassSvg[spot.glass]}</span>
           <span class="gname">${esc(spot.label)}</span>
@@ -1087,6 +1164,15 @@
             <button type="button" data-action="pick" data-group="koffein" data-choice="ohne" aria-pressed="${draft.selected.koffein === "ohne"}">Entkoffeiniert</button>
           </div>
         </fieldset>` : "";
+      const choices = (item.choices || []).map((choice) => `
+        <fieldset>
+          <legend>${esc(choice.label)}</legend>
+          <div class="choices">
+            ${choice.options.map((option) => `
+              <button type="button" data-action="pick" data-group="${choice.id}" data-choice="${option.id}" aria-pressed="${draft.selected[choice.id] === option.id}">${esc(option.label)}</button>
+            `).join("")}
+          </div>
+        </fieldset>`).join("");
       sheet.innerHTML = `
         <div class="sheet ${item.image ? "has-photo" : ""}">
           ${item.image ? `<div class="sheet-photo"><img src="${item.image}" alt=""${item.id === "schmid" ? ' class="line"' : ""} /></div>` : ""}
@@ -1099,6 +1185,7 @@
             ${item.days ? `<p class="when">Nur Freitag und Samstag</p>` : ""}
             ${marks(picked.codes)}
             ${koffein}
+            ${choices}
             <div class="sheet-actions">
               <div class="stepper">
                 <button type="button" data-action="qty" data-dir="-1" aria-label="weniger">−</button>
@@ -1190,12 +1277,17 @@
 
     function addDraft() {
       const item = itemById(draft.id);
-      cart.push({
-        uid: `l${seq++}`,
-        id: item.id,
-        qty: draft.qty,
-        selected: { ...draft.selected },
-      });
+      const selected = { ...draft.selected };
+      const existing = cart.find((line) => line.id === item.id && sameSelection(line.selected, selected));
+      if (existing) existing.qty = Math.min(9, existing.qty + draft.qty);
+      else {
+        cart.push({
+          uid: `l${seq++}`,
+          id: item.id,
+          qty: draft.qty,
+          selected,
+        });
+      }
       say(`${item.name} hinzugefügt`);
       draft = null;
       sheet.close();

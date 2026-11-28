@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3eee6" />
+  <title>Kasse · Schmid</title>
+  <style>
+    @font-face {
+      font-family: "Wix Madefor Display";
+      src: url("fonts/wix-display.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-500.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f3eee6;
+      --ink: #211c17;
+      --muted: #6e655c;
+      --line: #ddd4c6;
+      --serif: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+      --sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .meta { color: var(--muted); font-size: 14px; }
+    .meta a { color: inherit; }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      padding: 18px 22px 28px;
+    }
+    article {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    article h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 22px;
+    }
+    ul { list-style: none; margin: 12px 0 0; padding: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-weight: 500;
+      font-size: 16px;
+    }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px; font-family: var(--serif); font-size: 22px; }
+    .err { color: #7a332e; padding: 0 22px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Kasse</h1>
+      <p class="meta">Abrechnung nach Tisch · getrennt zahlen</p>
+    </div>
+    <p class="meta"><a href="theke.html">Theke</a> · <a href="index.html">Speisekarte</a></p>
+  </header>
+  <p class="err" id="err" hidden></p>
+  <main id="board"></main>
+  <script src="orders-api.js"></script>
+  <script>
+    const board = document.getElementById("board");
+    const err = document.getElementById("err");
+    const euro = (cents) => `${(cents / 100).toFixed(2).replace(".", ",")}\u00a0€`;
+
+    function mergeLines(lines) {
+      const map = new Map();
+      for (const line of lines) {
+        const key = `${line.name}|${line.note || ""}`;
+        const prev = map.get(key);
+        if (prev) {
+          prev.qty += line.qty;
+          prev.amount += line.amount;
+        } else map.set(key, { ...line });
+      }
+      return [...map.values()];
+    }
+
+    function paint(orders) {
+      const open = orders.filter((order) => order.status !== "paid");
+      const byTable = new Map();
+      for (const order of open) {
+        const table = order.table || "?";
+        if (!byTable.has(table)) byTable.set(table, []);
+        byTable.get(table).push(order);
+      }
+      const tables = [...byTable.entries()].sort((a, b) => Number(a[0]) - Number(b[0]));
+      if (!tables.length) {
+        board.innerHTML = `<p class="empty">Keine offenen Tische</p>`;
+        return;
+      }
+      board.innerHTML = tables.map(([table, list]) => {
+        const lines = mergeLines(list.flatMap((order) => order.lines || []));
+        const total = list.reduce((sum, order) => sum + (order.total || 0), 0);
+        const nos = list.map((order) => order.no).join(", ");
+        return `
+          <article data-table="${table}">
+            <h2>Tisch ${table}</h2>
+            <p class="meta">Bons ${nos}</p>
+            <ul>
+              ${lines.map((line) => `
+                <li>
+                  <span>${line.qty}× ${line.name}${line.note ? ` · ${line.note}` : ""}</span>
+                  <span>${euro(line.amount)}</span>
+                </li>
+              `).join("")}
+            </ul>
+            <p class="total"><span>Summe</span><span>${euro(total)}</span></p>
+            <button type="button" data-action="pay" data-table="${table}" style="margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--ink);color:#f4efe7;font:inherit;cursor:pointer">Bezahlt</button>
+          </article>`;
+      }).join("");
+    }
+
+    async function refresh() {
+      try {
+        const orders = await SchmidOrders.list();
+        err.hidden = true;
+        paint(orders);
+      } catch (_) {
+        err.hidden = false;
+        err.textContent = "Kasse nicht erreichbar. serve.py starten.";
+      }
+    }
+
+    board.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-action='pay']");
+      if (!button) return;
+      const table = button.dataset.table;
+      try {
+        const orders = await SchmidOrders.list();
+        for (const order of orders.filter((entry) => String(entry.table) === String(table) && entry.status !== "paid")) {
+          await SchmidOrders.setStatus(order.id, "paid");
+        }
+        await refresh();
+      } catch (_) {
+        err.hidden = false;
+        err.textContent = "Bezahlen fehlgeschlagen.";
+      }
+    });
+
+    refresh();
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>

@@ -1,13 +1,13 @@
 {
   "place": "Café Pfaffenhausen",
-  "dated": "2022-01-29",
+  "dated": "2025-11-01",
   "tableCount": 12,
   "editorPin": "1909",
   "categories": [
     {
       "id": "fruehstueck",
       "label": "Frühstück",
-      "lead": "Ohne Heißgetränk. Kaffee, Tee oder Kakao bitte extra."
+      "lead": "Bis 11:00 Uhr. Ohne Heißgetränk. Kaffee, Tee oder Kakao bitte extra."
     },
     {
       "id": "kuchen",
@@ -17,7 +17,7 @@
     {
       "id": "heiss",
       "label": "Café und Tee",
-      "lead": "Kaffee klein und groß auch ohne Koffein. Jede Teesorte zum gleichen Preis."
+      "lead": "Kaffee klein und groß auch ohne Koffein. Teesorten zum gleichen Preis."
     },
     {
       "id": "kalt",
@@ -35,21 +35,21 @@
       "id": "morgen",
       "cat": "fruehstueck",
       "name": "Guten Morgen Frühstück",
-      "price": 200,
+      "price": 300,
       "codes": [
         8
       ],
       "parts": [
         "1 Semmel",
         "1 Butter",
-        "Fruchtaufstrich oder Honig"
+        "1 Fruchtaufstrich oder 1 Honig"
       ]
     },
     {
       "id": "schmid",
       "cat": "fruehstueck",
       "name": "Schmid Frühstück",
-      "price": 650,
+      "price": 1050,
       "codes": [
         1,
         2,
@@ -60,15 +60,14 @@
       ],
       "image": "bilder/schmid-fruehstueck.jpg",
       "feature": 1,
-      "caption": "Semmel, Mehrkornsemmel, Käse, Schinken, Salami und Aufstrich.",
+      "caption": "2 Semmel nach Wahl, Käse, Schinken, Salami und Aufstrich.",
       "parts": [
-        "1 Semmel",
-        "1 Mehrkornsemmel",
+        "2 Semmel nach Wahl",
         "Käsevariation",
         "Schinkenvariation",
         "Salami",
         "1 Fruchtaufstrich",
-        "1 Nutella",
+        "1 Nutella oder 1 Honig",
         "2 Butter"
       ]
     },
@@ -76,7 +75,7 @@
       "id": "spezial",
       "cat": "fruehstueck",
       "name": "Schmid Spezial Frühstück",
-      "price": 890,
+      "price": 1350,
       "codes": [
         1,
         2,
@@ -86,29 +85,28 @@
         15
       ],
       "parts": [
-        "1 Semmel",
-        "1 Mehrkornsemmel",
-        "1 Butter",
-        "1 Kalbsleberwurst",
+        "2 Semmel nach Wahl",
         "Käsevariation",
-        "Kleine Wurstvariation",
+        "Wurstvariation",
+        "1 Kalbsleberwurst",
+        "1 Fruchtaufstrich",
+        "1 Butter",
         "Bircher Müsli oder Obstsalat",
-        "1 Glas frisch gepresster Orangensaft",
-        "Fruchtaufstrich"
+        "1 Glas frisch gepresster Orangensaft"
       ]
     },
     {
       "id": "maucher",
       "cat": "fruehstueck",
       "name": "Maucher Frühstück",
-      "price": 450,
+      "price": 730,
       "codes": [
         2,
         7,
         15
       ],
       "parts": [
-        "2 Semmeln",
+        "2 Semmel nach Wahl",
         "1 Butter",
         "Schinken",
         "Salami",
@@ -119,28 +117,26 @@
       "id": "vital",
       "cat": "fruehstueck",
       "name": "Vital Frühstück",
-      "price": 850,
+      "price": 1250,
       "codes": [
-        1,
         3,
         8
       ],
       "parts": [
-        "1 Mehrkornsemmel",
-        "1 Sunnenweckle",
-        "1 Butter",
+        "2 Semmel nach Wahl",
         "Käsevariation",
+        "1 Fruchtaufstrich",
+        "1 Butter",
         "Frischkäse",
         "Bircher Müsli oder Obstsalat",
-        "1 Glas frisch gepresster Orangensaft",
-        "Fruchtaufstrich"
+        "1 Glas frisch gepresster Orangensaft"
       ]
     },
     {
       "id": "zwei",
       "cat": "fruehstueck",
-      "name": "Schlemmerei für Zwei Frühstück",
-      "price": 2150,
+      "name": "Schlemmerei für Zwei",
+      "price": 3300,
       "codes": [
         1,
         2,
@@ -151,29 +147,132 @@
       ],
       "parts": [
         "1 Croissant",
-        "2 Semmeln",
-        "1 Mehrkornsemmel",
-        "1 Breze",
+        "4 Semmel nach Wahl",
         "Schinkenvariation",
         "Käsevariation",
         "Salami",
-        "Fruchtaufstrich",
+        "Frischkäse",
+        "1 Fruchtaufstrich",
         "3 Butter",
         "Räucherlachs",
-        "Frischkäse",
         "Rührei mit Speck oder 2 gekochte Eier",
         "Tomate-Mozzarella",
-        "Gefüllte Antipasti",
-        "2 Gläser Orangensaft oder 2 Prosecco",
+        "Melonenschiffchen",
+        "gefüllte Antipasti",
         "2 Bircher Müsli oder Obstsalat",
-        "Melonenschiffchen"
+        "2 Gläser Orangensaft oder 2 Prosecco"
+      ],
+      "choices": [
+        {
+          "id": "ei",
+          "label": "Ei",
+          "options": [
+            {
+              "id": "ruehrei",
+              "label": "Rührei mit Speck"
+            },
+            {
+              "id": "gekocht",
+              "label": "2 gekochte Eier"
+            }
+          ]
+        },
+        {
+          "id": "seite",
+          "label": "Müsli oder Obst",
+          "options": [
+            {
+              "id": "muesli",
+              "label": "2 Bircher Müsli"
+            },
+            {
+              "id": "obst",
+              "label": "2 Obstsalat"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "label": "Saft oder Prosecco",
+          "options": [
+            {
+              "id": "oj",
+              "label": "2 Orangensaft"
+            },
+            {
+              "id": "prosecco",
+              "label": "2 Prosecco"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "freundinnen",
+      "cat": "fruehstueck",
+      "name": "Freundinnen Frühstück",
+      "price": 2800,
+      "size": "für 2 Personen",
+      "codes": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        15
+      ],
+      "parts": [
+        "4 Semmel nach Wahl",
+        "Schinkenvariation",
+        "Käsevariation",
+        "Frischkäse",
+        "1 Fruchtaufstrich",
+        "2 Butter",
+        "Tomate-Mozzarella",
+        "2 Bircher Müsli",
+        "frisches Obst",
+        "2 Gläser Orangensaft oder Prosecco",
+        "+ 2 Fotos aus der Sofortbildkamera"
+      ],
+      "choices": [
+        {
+          "id": "drink",
+          "label": "Saft oder Prosecco",
+          "options": [
+            {
+              "id": "oj",
+              "label": "2 Orangensaft"
+            },
+            {
+              "id": "prosecco",
+              "label": "2 Prosecco"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smoothie",
+      "cat": "fruehstueck",
+      "name": "Erdbeer Smoothie-Bowl",
+      "price": 750,
+      "codes": [
+        8,
+        13
+      ],
+      "parts": [
+        "Natur Joghurt",
+        "Crunch Müsli",
+        "Erdbeer Püree",
+        "Honig",
+        "frisches Obst"
       ]
     },
     {
       "id": "storchen",
       "cat": "fruehstueck",
       "name": "Storchen Frühstück",
-      "price": 890,
+      "price": 1390,
       "codes": [
         1,
         2,
@@ -185,23 +284,22 @@
         15
       ],
       "parts": [
-        "1 Semmel",
-        "1 Breze",
-        "1 Vollkornsemmel",
+        "3 Semmel nach Wahl",
         "Schinkenvariation",
-        "Salami",
         "Käsevariation",
-        "Fruchtaufstrich",
-        "Frischwurst",
-        "2 Butter",
-        "Tomate-Mozzarella"
+        "Salami",
+        "Paprika Lyoner",
+        "1 Fruchtaufstrich",
+        "Tomate-Mozzarella",
+        "Antipasti Tomate",
+        "2 Butter"
       ]
     },
     {
       "id": "franzoesisch",
       "cat": "fruehstueck",
       "name": "Französisches Frühstück",
-      "price": 650,
+      "price": 950,
       "codes": [
         1,
         2,
@@ -211,8 +309,8 @@
       "image": "bilder/holm-croissant.jpg",
       "parts": [
         "2 Croissants",
-        "Honig",
-        "Fruchtaufstrich",
+        "1 Honig",
+        "1 Fruchtaufstrich",
         "1 Butter",
         "1 Glas frisch gepresster Orangensaft"
       ]
@@ -220,8 +318,8 @@
     {
       "id": "bayerisch",
       "cat": "fruehstueck",
-      "name": "Bayerisches Frühstück",
-      "price": 490,
+      "name": "Bayrisches Frühstück",
+      "price": 650,
       "codes": [
         4,
         7
@@ -234,14 +332,14 @@
       "parts": [
         "1 Paar Weißwürste",
         "1 Breze",
-        "Süßer Senf"
+        "süßer Senf"
       ]
     },
     {
       "id": "aufstrich",
       "cat": "fruehstueck",
-      "name": "Fruchtaufstrich",
-      "price": 90,
+      "name": "Fruchtaufstrich / Honig / Nutella",
+      "price": 120,
       "size": "eine Portion"
     },
     {
@@ -253,20 +351,21 @@
         3,
         8
       ],
-      "size": "eine Portion"
+      "size": "eine Portion",
+      "hidden": true
     },
     {
       "id": "butter",
       "cat": "fruehstueck",
       "name": "Butter",
-      "price": 80,
+      "price": 110,
       "size": "ein Stück"
     },
     {
       "id": "leberwurst",
       "cat": "fruehstueck",
       "name": "Kalbsleberwurst",
-      "price": 90,
+      "price": 140,
       "codes": [
         2,
         8
@@ -277,7 +376,7 @@
       "id": "schinken",
       "cat": "fruehstueck",
       "name": "Schinken, roh und gekocht",
-      "price": 210,
+      "price": 280,
       "codes": [
         2,
         3,
@@ -289,7 +388,7 @@
       "id": "salami",
       "cat": "fruehstueck",
       "name": "Salami",
-      "price": 210,
+      "price": 280,
       "codes": [
         2,
         3,
@@ -301,7 +400,7 @@
       "id": "muesli",
       "cat": "fruehstueck",
       "name": "Bircher Müsli",
-      "price": 290,
+      "price": 350,
       "size": "eine Portion",
       "image": "bilder/muesli.jpg"
     },
@@ -309,14 +408,14 @@
       "id": "obst",
       "cat": "fruehstueck",
       "name": "Obstsalat",
-      "price": 270,
+      "price": 320,
       "size": "eine Portion"
     },
     {
       "id": "kaese",
       "cat": "fruehstueck",
       "name": "Käse",
-      "price": 210,
+      "price": 280,
       "codes": [
         1
       ],
@@ -326,19 +425,20 @@
       "id": "frischkaese",
       "cat": "fruehstueck",
       "name": "Frischkäse",
-      "price": 90,
+      "price": 120,
       "size": "eine Portion"
     },
     {
       "id": "tomate",
       "cat": "fruehstueck",
       "name": "Tomate-Mozzarella",
-      "price": 210,
+      "price": 280,
       "codes": [
         1,
         3,
         5,
-        8
+        8,
+        9
       ],
       "size": "eine Portion"
     },
@@ -346,7 +446,7 @@
       "id": "lachs",
       "cat": "fruehstueck",
       "name": "Lachs mit Sahnemeerrettich",
-      "price": 390,
+      "price": 490,
       "codes": [
         3
       ],
@@ -356,35 +456,35 @@
       "id": "ruehrei",
       "cat": "fruehstueck",
       "name": "Rührei mit Speck",
-      "price": 310,
+      "price": 410,
       "size": "eine Portion"
     },
     {
       "id": "ei",
       "cat": "fruehstueck",
       "name": "Gekochtes Ei",
-      "price": 120,
+      "price": 170,
       "size": "ein Stück"
     },
     {
       "id": "oj",
       "cat": "fruehstueck",
       "name": "Orangensaft, frisch gepresst",
-      "price": 250,
+      "price": 350,
       "size": "0,2 l"
     },
     {
       "id": "semmel",
       "cat": "fruehstueck",
       "name": "Semmel",
-      "price": 60,
+      "price": 80,
       "size": "ein Stück"
     },
     {
       "id": "breze",
       "cat": "fruehstueck",
       "name": "Breze",
-      "price": 100,
+      "price": 120,
       "size": "ein Stück",
       "image": "bilder/holm-lauge.jpg"
     },
@@ -392,14 +492,14 @@
       "id": "mehrkorn",
       "cat": "fruehstueck",
       "name": "Mehrkornsemmel",
-      "price": 100,
+      "price": 120,
       "size": "ein Stück"
     },
     {
       "id": "croissant",
       "cat": "fruehstueck",
       "name": "Croissant",
-      "price": 160,
+      "price": 230,
       "size": "ein Stück",
       "image": "bilder/holm-croissant.jpg",
       "feature": 2,
@@ -410,44 +510,65 @@
       "cat": "fruehstueck",
       "name": "Butterbreze",
       "price": 180,
-      "size": "ein Stück"
+      "size": "ein Stück",
+      "hidden": true
     },
     {
       "id": "kuchen",
       "cat": "kuchen",
-      "name": "Kuchen, gebacken",
-      "price": 290
+      "name": "Gebackener Kuchen",
+      "price": 370
     },
     {
       "id": "sahne",
       "cat": "kuchen",
       "name": "Sahnetorte",
-      "price": 310
+      "price": 390,
+      "choices": [
+        {
+          "id": "sorte",
+          "label": "Sorte",
+          "options": [
+            {
+              "id": "schokomus",
+              "label": "Schokomus"
+            },
+            {
+              "id": "schwarzwaelder",
+              "label": "Schwarzwälder"
+            },
+            {
+              "id": "andere",
+              "label": "Andere Sahnetorte"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "butterkrem",
       "cat": "kuchen",
       "name": "Butterkremtorte",
-      "price": 310
+      "price": 390
     },
     {
       "id": "prinz",
       "cat": "kuchen",
       "name": "Prinzregententorte",
-      "price": 320,
+      "price": 400,
       "image": "bilder/prinzregent.jpg"
     },
     {
       "id": "sacher",
       "cat": "kuchen",
       "name": "Sachertorte",
-      "price": 310
+      "price": 390
     },
     {
       "id": "obstkuchen",
       "cat": "kuchen",
       "name": "Obstkuchen",
-      "price": 290,
+      "price": 370,
       "image": "bilder/holm-pflaume.jpg",
       "feature": 3,
       "caption": "Vom Stück."
@@ -456,19 +577,19 @@
       "id": "roulade",
       "cat": "kuchen",
       "name": "Sahne- oder Butterkremroulade",
-      "price": 290
+      "price": 390
     },
     {
       "id": "plunder",
       "cat": "kuchen",
       "name": "Plundergebäck",
-      "price": 190
+      "price": 290
     },
     {
       "id": "kaffee-klein",
       "cat": "heiss",
       "name": "Kaffee klein",
-      "price": 220,
+      "price": 310,
       "codes": [
         9
       ],
@@ -479,7 +600,7 @@
       "id": "kaffee-gross",
       "cat": "heiss",
       "name": "Kaffee groß",
-      "price": 290,
+      "price": 390,
       "codes": [
         9
       ],
@@ -490,7 +611,7 @@
       "id": "cap-klein",
       "cat": "heiss",
       "name": "Cappuccino klein",
-      "price": 260,
+      "price": 350,
       "codes": [
         9
       ]
@@ -499,7 +620,7 @@
       "id": "cap-gross",
       "cat": "heiss",
       "name": "Cappuccino groß",
-      "price": 340,
+      "price": 430,
       "codes": [
         9
       ],
@@ -509,7 +630,7 @@
       "id": "milchkaffee",
       "cat": "heiss",
       "name": "Milchkaffee",
-      "price": 290,
+      "price": 430,
       "codes": [
         9
       ]
@@ -518,7 +639,7 @@
       "id": "latte",
       "cat": "heiss",
       "name": "Latte Macchiato",
-      "price": 310,
+      "price": 430,
       "codes": [
         9
       ]
@@ -527,7 +648,7 @@
       "id": "macchiato",
       "cat": "heiss",
       "name": "Espresso Macchiato",
-      "price": 280,
+      "price": 390,
       "codes": [
         9
       ]
@@ -536,7 +657,7 @@
       "id": "espresso",
       "cat": "heiss",
       "name": "Espresso",
-      "price": 180,
+      "price": 230,
       "codes": [
         9
       ],
@@ -545,8 +666,8 @@
     {
       "id": "espresso-doppelt",
       "cat": "heiss",
-      "name": "Espresso doppelt",
-      "price": 290,
+      "name": "Doppelter Espresso",
+      "price": 350,
       "codes": [
         9
       ]
@@ -555,93 +676,105 @@
       "id": "schoko",
       "cat": "heiss",
       "name": "Heiße Schokolade",
-      "price": 280
+      "price": 370
     },
     {
       "id": "milch-honig",
       "cat": "heiss",
       "name": "Heiße Milch mit Honig",
-      "price": 190
+      "price": 270
     },
     {
       "id": "darjeeling",
       "cat": "heiss",
       "name": "Darjeeling Royal Second Flash",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "assam",
       "cat": "heiss",
       "name": "Assam Special Broken",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "gruen",
       "cat": "heiss",
       "name": "Grüntee Asia Superior",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "kraeuter",
       "cat": "heiss",
       "name": "Kräutergarten",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "minze",
       "cat": "heiss",
       "name": "Pfefferminz",
       "price": 260,
-      "image": "bilder/minze.jpg"
+      "image": "bilder/minze.jpg",
+      "hidden": true
     },
     {
       "id": "rooibos",
       "cat": "heiss",
       "name": "Rooibos Vanilla",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "apfeltee",
       "cat": "heiss",
       "name": "Apfel Früchte",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "beeren",
       "cat": "heiss",
       "name": "Sommerbeeren",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "saison",
       "cat": "heiss",
       "name": "Tee der Saison",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "orange7",
       "cat": "heiss",
       "name": "Orange 7 Vitamine",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "kamille",
       "cat": "heiss",
       "name": "Kamille",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "kamin",
       "cat": "heiss",
       "name": "Kaminfeuer",
-      "price": 260
+      "price": 260,
+      "hidden": true
     },
     {
       "id": "cola",
       "cat": "kalt",
       "name": "Coca-Cola",
       "size": "0,33 l",
-      "price": 200,
+      "price": 300,
       "codes": [
         1,
         9
@@ -652,7 +785,7 @@
       "cat": "kalt",
       "name": "Fanta Orange",
       "size": "0,33 l",
-      "price": 200,
+      "price": 300,
       "codes": [
         1,
         3
@@ -663,7 +796,7 @@
       "cat": "kalt",
       "name": "Spezi Paulaner",
       "size": "0,5 l",
-      "price": 240,
+      "price": 330,
       "codes": [
         1,
         3,
@@ -675,49 +808,49 @@
       "cat": "kalt",
       "name": "Adelholzener, naturell",
       "size": "0,3 l",
-      "price": 200
+      "price": 280
     },
     {
       "id": "classic",
       "cat": "kalt",
       "name": "Adelholzener, classic",
       "size": "0,3 l",
-      "price": 200
+      "price": 280
     },
     {
       "id": "flasche",
       "cat": "kalt",
       "name": "Adelholzener",
       "size": "Flasche 0,75 l",
-      "price": 350
+      "price": 495
     },
     {
       "id": "apfelsaft",
       "cat": "kalt",
       "name": "Apfelsaft, klar",
       "size": "0,2 l",
-      "price": 190
+      "price": 250
     },
     {
       "id": "multi",
       "cat": "kalt",
       "name": "Multivitaminsaft",
       "size": "0,2 l",
-      "price": 190
+      "price": 250
     },
     {
       "id": "johannis",
       "cat": "kalt",
       "name": "Johannisbeer-Nektar",
       "size": "0,2 l",
-      "price": 190
+      "price": 250
     },
     {
       "id": "oj-karte",
       "cat": "kalt",
       "name": "Orangensaft, frisch gepresst",
       "size": "0,2 l",
-      "price": 250,
+      "price": 350,
       "image": "bilder/orangensaft.jpg"
     },
     {
@@ -726,111 +859,111 @@
       "name": "Saftschorle",
       "size": "0,5 l",
       "hint": "jeder Saft",
-      "price": 310
+      "price": 410
     },
     {
       "id": "export",
       "cat": "alkohol",
-      "name": "Export, Storchenbräu",
+      "name": "Export",
       "size": "0,5 l",
-      "price": 280
+      "price": 410
     },
     {
       "id": "hell",
       "cat": "alkohol",
-      "name": "Bayrisch Hell, Storchenbräu",
+      "name": "Bayrisch Hell",
       "size": "0,5 l",
-      "price": 280
+      "price": 410
     },
     {
       "id": "weiss",
       "cat": "alkohol",
-      "name": "Hefeweißbier, Franziskaner",
+      "name": "Hefeweißbier",
       "size": "0,5 l",
-      "price": 290,
+      "price": 410,
       "image": "bilder/weissbier.jpg"
     },
     {
       "id": "weiss-frei",
       "cat": "alkohol",
-      "name": "Hefeweißbier, alkoholfrei",
+      "name": "Hefeweißbier 0,0%",
       "size": "0,5 l",
-      "price": 290
+      "price": 410
     },
     {
       "id": "russ",
       "cat": "alkohol",
       "name": "Russ",
       "size": "0,5 l",
-      "price": 290
+      "price": 410
     },
     {
       "id": "radler",
       "cat": "alkohol",
       "name": "Radler",
       "size": "0,5 l",
-      "price": 280
+      "price": 410
     },
     {
       "id": "hugo",
       "cat": "alkohol",
       "name": "Hugo",
-      "price": 450
+      "price": 650
     },
     {
       "id": "aperol",
       "cat": "alkohol",
       "name": "Aperol Spritz",
-      "price": 450
+      "price": 650
     },
     {
       "id": "prosecco-glas",
       "cat": "alkohol",
       "name": "Prosecco, Zonin",
       "size": "0,1 l",
-      "price": 260
+      "price": 350
     },
     {
       "id": "prosecco-flasche",
       "cat": "alkohol",
       "name": "Prosecco, Zonin",
       "size": "Flasche 0,75 l",
-      "price": 1400
+      "price": 1900
     },
     {
       "id": "sekt",
       "cat": "alkohol",
       "name": "Sekt-Orange",
       "size": "0,2 l",
-      "price": 310
+      "price": 410
     },
     {
       "id": "ramazzotti",
       "cat": "alkohol",
       "name": "Ramazzotti",
       "size": "4 cl",
-      "price": 290
+      "price": 370
     },
     {
       "id": "baileys",
       "cat": "alkohol",
       "name": "Baileys Original",
       "size": "4 cl",
-      "price": 290
+      "price": 370
     },
     {
       "id": "salz-likoer",
       "cat": "alkohol",
       "name": "Salzgeber Likör",
       "size": "2 cl",
-      "price": 290
+      "price": 370
     },
     {
       "id": "salz-brand",
       "cat": "alkohol",
       "name": "Salzgeber Brand",
       "size": "2 cl",
-      "price": 290
+      "price": 370
     },
     {
       "id": "merlot",
@@ -838,7 +971,8 @@
       "name": "Cavit Merlot, Trentino",
       "size": "0,2 l",
       "hint": "trocken, kräftig",
-      "price": 370
+      "price": 370,
+      "hidden": true
     },
     {
       "id": "rot-lounge",
@@ -846,14 +980,15 @@
       "name": "Württemberg Cuvée Lounge, rot",
       "size": "0,2 l",
       "hint": "trocken, mild",
-      "price": 350
+      "price": 350,
+      "hidden": true
     },
     {
       "id": "rot-flasche",
       "cat": "alkohol",
-      "name": "Rotwein",
+      "name": "Wein Flasche",
       "size": "Flasche 0,75 l",
-      "price": 1100
+      "price": 1500
     },
     {
       "id": "pinot",
@@ -862,7 +997,8 @@
       "size": "0,2 l",
       "hint": "trocken, fruchtig",
       "price": 350,
-      "image": "bilder/weisswein.jpg"
+      "image": "bilder/weisswein.jpg",
+      "hidden": true
     },
     {
       "id": "weiss-lounge",
@@ -870,14 +1006,59 @@
       "name": "Württemberg Cuvée Lounge, weiß",
       "size": "0,2 l",
       "hint": "halbtrocken, lebendig",
-      "price": 350
+      "price": 350,
+      "hidden": true
     },
     {
       "id": "weiss-flasche",
       "cat": "alkohol",
       "name": "Weißwein",
       "size": "Flasche 0,75 l",
-      "price": 1100
+      "price": 1100,
+      "hidden": true
+    },
+    {
+      "id": "schwarztee",
+      "cat": "heiss",
+      "name": "Schwarztee",
+      "price": 340
+    },
+    {
+      "id": "gruentee",
+      "cat": "heiss",
+      "name": "Grüntee",
+      "price": 340
+    },
+    {
+      "id": "teesorten",
+      "cat": "heiss",
+      "name": "Verschiedene Teesorten",
+      "price": 340,
+      "hint": "Kräutergarten, Pfefferminz, Rooibos Vanilla, Apfel Früchte, Sommerbeeren, Tee der Saison, Orange 7 Vitamine, Kamille, Kaminfeuer"
+    },
+    {
+      "id": "wein-glas",
+      "cat": "alkohol",
+      "name": "Wein, rot / weiß",
+      "size": "0,2 l",
+      "price": 450,
+      "choices": [
+        {
+          "id": "farbe",
+          "label": "Farbe",
+          "options": [
+            {
+              "id": "rot",
+              "label": "Rot"
+            },
+            {
+              "id": "weiss",
+              "label": "Weiß"
+            }
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "staffPin": "1111"
 }
