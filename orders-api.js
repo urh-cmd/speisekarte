@@ -57,19 +57,81 @@
 
   async function setStatus(id, status) {
     const base = apiBase();
+    const patch = { status, updated: new Date().toISOString() };
+    if (status === "done") patch.doneAt = patch.updated;
+    if (status === "paid") patch.paidAt = patch.updated;
     if (base) {
       const res = await fetch(`${base}/orders/${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(patch),
       });
       if (!res.ok) throw new Error("Status nicht gesetzt");
       return res.json();
     }
-    const list = localAll().map((order) => (order.id === id ? { ...order, status } : order));
+    const list = localAll().map((order) => {
+      if (order.id !== id) return order;
+      const next = { ...order, ...patch };
+      if (status === "done" && !order.doneAt) next.doneAt = patch.updated;
+      if (status === "paid" && !order.paidAt) next.paidAt = patch.updated;
+      return next;
+    });
     localSave(list);
     return list.find((order) => order.id === id);
   }
 
-  global.SchmidOrders = { apiBase, create, list, setStatus };
+  function localStats(params = {}) {
+    const from = params.from ? new Date(params.from + (String(params.from).includes("T") ? "" : "T00:00:00")) : null;
+    const to = params.to
+      ? new Date(params.to + (String(params.to).includes("T") ? "" : "T23:59:59"))
+      : null;
+    const selected = localAll().filter((order) => {
+      const created = order.created ? new Date(order.created) : null;
+      if (!created || Number.isNaN(created.getTime())) return false;
+      if (from && created < from) return false;
+      if (to && created > to) return false;
+      return true;
+    });
+    const paid = selected.filter((order) => order.status === "paid");
+    const revenue = paid.reduce((sum, order) => sum + (order.total || 0), 0);
+    const items = new Map();
+    for (const order of selected) {
+      for (const line of order.lines || []) {
+        const prev = items.get(line.name) || { name: line.name, qty: 0, revenue: 0 };
+        prev.qty += line.qty || 0;
+        if (order.status === "paid") prev.revenue += line.amount || 0;
+        items.set(line.name, prev);
+      }
+    }
+    return {
+      from: params.from || null,
+      to: params.to || null,
+      orders: selected.length,
+      paidOrders: paid.length,
+      openOrders: selected.length - paid.length,
+      revenue,
+      orderedTotal: selected.reduce((sum, order) => sum + (order.total || 0), 0),
+      avgBon: paid.length ? Math.round(revenue / paid.length) : 0,
+      byHour: [],
+      byDay: [],
+      byTable: [],
+      topItems: [...items.values()].sort((a, b) => b.qty - a.qty).slice(0, 15),
+      byStatus: {},
+    };
+  }
+
+  async function stats(params = {}) {
+    const base = apiBase();
+    if (base) {
+      const query = new URLSearchParams();
+      if (params.from) query.set("from", params.from);
+      if (params.to) query.set("to", params.to);
+      const res = await fetch(`${base}/stats?${query}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Auswertung nicht erreichbar");
+      return res.json();
+    }
+    return localStats(params);
+  }
+
+  global.SchmidOrders = { apiBase, create, list, setStatus, stats };
 })(window);

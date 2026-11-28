@@ -1,4 +1,4 @@
-const CACHE = "schmid-karte-33";
+const CACHE = "schmid-karte-34";
 const FILES = [
   "./index.html",
   "./karte.json",
@@ -6,6 +6,7 @@ const FILES = [
   "./editor.html",
   "./theke.html",
   "./kasse.html",
+  "./auswertung.html",
   "./qr.html",
   "./gespraech.html",
   "./stil.html",

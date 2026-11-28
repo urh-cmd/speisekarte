@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3eee6" />
+  <title>Auswertung · Schmid</title>
+  <style>
+    @font-face {
+      font-family: "Wix Madefor Display";
+      src: url("fonts/wix-display.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Wix Madefor Text";
+      src: url("fonts/wix-text-500.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    :root {
+      --bg: #f3eee6;
+      --ink: #211c17;
+      --muted: #6e655c;
+      --line: #ddd4c6;
+      --serif: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+      --sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.4;
+    }
+    header.app {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(243, 238, 230, 0.96);
+      backdrop-filter: blur(10px);
+      z-index: 2;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .meta { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+    .meta a { color: inherit; }
+    .nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+    main {
+      display: grid;
+      gap: 18px;
+      padding: 18px 22px 40px;
+      max-width: 980px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: end;
+    }
+    .filters button, .filters label {
+      min-height: 40px;
+    }
+    .filters button {
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .filters button[aria-current="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #f4efe7;
+    }
+    .filters label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    input[type="date"] {
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    .kpi strong {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi span { color: var(--muted); font-size: 13px; }
+    section.card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    section.card h2 {
+      margin: 0 0 12px;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .bars { display: grid; gap: 8px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #efe8dc;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: inherit;
+      min-width: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .err { color: #7a332e; padding: 0 22px; }
+    .empty { color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions button {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="app">
+    <div>
+      <h1>Auswertung</h1>
+      <p class="meta" id="source">Bestellungen über die Zeit</p>
+    </div>
+    <p class="meta nav">
+      <a href="kasse.html">Kasse</a>
+      <a href="theke.html">Theke</a>
+      <a href="editor.html">Editor</a>
+    </p>
+  </header>
+  <p class="err" id="err" hidden></p>
+  <main>
+    <div class="filters" id="filters">
+      <button type="button" data-range="today" aria-current="true">Heute</button>
+      <button type="button" data-range="week">7 Tage</button>
+      <button type="button" data-range="month">30 Tage</button>
+      <button type="button" data-range="all">Gesamt</button>
+      <label>Von
+        <input type="date" id="from" />
+      </label>
+      <label>Bis
+        <input type="date" id="to" />
+      </label>
+      <button type="button" data-range="custom">Zeitraum</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <section class="card">
+      <h2>Tageszeiten</h2>
+      <div class="bars" id="hours"></div>
+    </section>
+    <section class="card">
+      <h2>Beliebteste Artikel</h2>
+      <div id="items"></div>
+    </section>
+    <section class="card">
+      <h2>Nach Tisch</h2>
+      <div id="tables"></div>
+    </section>
+    <section class="card">
+      <h2>Tage</h2>
+      <div id="days"></div>
+    </section>
+    <div class="actions">
+      <button type="button" id="exportCsv">CSV exportieren</button>
+    </div>
+  </main>
+  <script src="orders-api.js"></script>
+  <script>
+    const err = document.getElementById("err");
+    const source = document.getElementById("source");
+    const euro = (cents) => `${(Number(cents || 0) / 100).toFixed(2).replace(".", ",")}\u00a0€`;
+    let range = "today";
+    let lastStats = null;
+    let lastOrders = [];
+
+    function dayStart(d = new Date()) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function isoDay(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function rangeParams() {
+      const now = new Date();
+      if (range === "today") {
+        return { from: isoDay(now), to: isoDay(now) };
+      }
+      if (range === "week") {
+        const start = dayStart(now);
+        start.setDate(start.getDate() - 6);
+        return { from: isoDay(start), to: isoDay(now) };
+      }
+      if (range === "month") {
+        const start = dayStart(now);
+        start.setDate(start.getDate() - 29);
+        return { from: isoDay(start), to: isoDay(now) };
+      }
+      if (range === "custom") {
+        return {
+          from: document.getElementById("from").value || undefined,
+          to: document.getElementById("to").value || undefined,
+        };
+      }
+      return {};
+    }
+
+    function paintKpis(stats) {
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><span>Umsatz (bezahlt)</span><strong>${euro(stats.revenue)}</strong></div>
+        <div class="kpi"><span>Bezahlte Bons</span><strong>${stats.paidOrders || 0}</strong></div>
+        <div class="kpi"><span>Ø Bon</span><strong>${euro(stats.avgBon)}</strong></div>
+        <div class="kpi"><span>Bestellungen</span><strong>${stats.orders || 0}</strong></div>
+        <div class="kpi"><span>Noch offen</span><strong>${stats.openOrders || 0}</strong></div>
+      `;
+    }
+
+    function paintHours(stats) {
+      const rows = stats.byHour || [];
+      const max = Math.max(1, ...rows.map((row) => row.orders));
+      const el = document.getElementById("hours");
+      if (!rows.length) {
+        el.innerHTML = `<p class="empty">Keine Daten</p>`;
+        return;
+      }
+      el.innerHTML = rows.map((row) => `
+        <div class="bar-row">
+          <span>${String(row.hour).padStart(2, "0")}:00</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((row.orders / max) * 100)}%"></div></div>
+          <span>${row.orders} · ${euro(row.revenue)}</span>
+        </div>
+      `).join("");
+    }
+
+    function paintTable(targetId, headers, rows) {
+      const el = document.getElementById(targetId);
+      if (!rows.length) {
+        el.innerHTML = `<p class="empty">Keine Daten</p>`;
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr>${headers.map((h) => `<th class="${h.num ? "num" : ""}">${h.label}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${rows.map((row) => `
+              <tr>${headers.map((h) => `<td class="${h.num ? "num" : ""}">${row[h.key]}</td>`).join("")}</tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function paint(stats) {
+      lastStats = stats;
+      paintKpis(stats);
+      paintHours(stats);
+      paintTable("items", [
+        { key: "name", label: "Artikel" },
+        { key: "qty", label: "Menge", num: true },
+        { key: "revenue", label: "Umsatz", num: true },
+      ], (stats.topItems || []).map((row) => ({
+        name: row.name,
+        qty: row.qty,
+        revenue: euro(row.revenue),
+      })));
+      paintTable("tables", [
+        { key: "table", label: "Tisch" },
+        { key: "orders", label: "Bons", num: true },
+        { key: "revenue", label: "Umsatz", num: true },
+      ], (stats.byTable || []).map((row) => ({
+        table: row.table,
+        orders: row.orders,
+        revenue: euro(row.revenue),
+      })));
+      paintTable("days", [
+        { key: "day", label: "Tag" },
+        { key: "orders", label: "Bons", num: true },
+        { key: "paid", label: "Bezahlt", num: true },
+        { key: "revenue", label: "Umsatz", num: true },
+      ], (stats.byDay || []).map((row) => ({
+        day: row.day,
+        orders: row.orders,
+        paid: row.paid,
+        revenue: euro(row.revenue),
+      })).reverse());
+    }
+
+    async function refresh() {
+      try {
+        const params = rangeParams();
+        const stats = await SchmidOrders.stats(params);
+        lastOrders = await SchmidOrders.list();
+        err.hidden = true;
+        source.textContent = SchmidOrders.apiBase()
+          ? `Live · ${params.from || "Beginn"} bis ${params.to || "jetzt"}`
+          : "Lokal · Auswertung braucht den Café-Server für volle Historie";
+        paint(stats);
+      } catch (_) {
+        err.hidden = false;
+        err.textContent = "Auswertung nicht erreichbar. serve.py starten.";
+      }
+    }
+
+    function exportCsv() {
+      const params = rangeParams();
+      const from = params.from ? new Date(params.from + "T00:00:00") : null;
+      const to = params.to ? new Date(params.to + "T23:59:59") : null;
+      const rows = [["Bon", "Zeit", "Tisch", "Status", "Artikel", "Menge", "Betrag_EUR"]];
+      for (const order of lastOrders) {
+        const created = order.created ? new Date(order.created) : null;
+        if (from && created && created < from) continue;
+        if (to && created && created > to) continue;
+        for (const line of order.lines || []) {
+          rows.push([
+            order.no,
+            order.created || "",
+            order.table || "",
+            order.status || "",
+            `"${String(line.name || "").replace(/"/g, '""')}"`,
+            line.qty || 0,
+            ((line.amount || 0) / 100).toFixed(2).replace(".", ","),
+          ]);
+        }
+      }
+      const csv = rows.map((row) => row.join(";")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `schmid-auswertung-${params.from || "start"}-${params.to || "ende"}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("filters").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-range]");
+      if (!button) return;
+      range = button.dataset.range;
+      for (const el of document.querySelectorAll("#filters [data-range]")) {
+        el.setAttribute("aria-current", el === button ? "true" : "false");
+      }
+      refresh();
+    });
+
+    document.getElementById("exportCsv").addEventListener("click", exportCsv);
+
+    const today = isoDay(new Date());
+    document.getElementById("from").value = today;
+    document.getElementById("to").value = today;
+    refresh();
+  </script>
+</body>
+</html>
