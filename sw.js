@@ -1,4 +1,4 @@
-const CACHE = "schmid-karte-30";
+const CACHE = "schmid-karte-31";
 const FILES = [
   "./index.html",
   "./karte.json",
@@ -17,13 +17,6 @@ const FILES = [
   "./fonts/wix-text-600.woff2",
   "./bilder/logo-black.png",
   "./bilder/logo-aehre.png",
-  "./bilder/schmid-fruehstueck.jpg",
-  "./bilder/holm-croissant.jpg",
-  "./bilder/holm-lauge.jpg",
-  "./bilder/holm-pflaume.jpg",
-  "./bilder/bayerisch.jpg",
-  "./bilder/muesli.jpg",
-  "./bilder/prinzregent.jpg",
   "./bilder/espresso.jpg",
   "./bilder/minze.jpg",
   "./bilder/orangensaft.jpg",
@@ -38,23 +31,17 @@ const FILES = [
   "./bilder/schoko.jpg",
   "./bilder/milch-honig.jpg",
   "./bilder/tee.jpg",
-  "./bilder/morgen.jpg",
-  "./bilder/spezial.jpg",
-  "./bilder/maucher.jpg",
-  "./bilder/vital.jpg",
-  "./bilder/zwei.jpg",
-  "./bilder/storchen.jpg",
-  "./bilder/obst.jpg",
   "./bilder/kuchen.jpg",
   "./bilder/sahne.jpg",
   "./bilder/butterkrem.jpg",
+  "./bilder/prinzregent.jpg",
   "./bilder/sacher.jpg",
+  "./bilder/obstkuchen.jpg",
   "./bilder/roulade.jpg",
   "./bilder/plunder.jpg",
   "./bilder/cola.jpg",
   "./bilder/fanta.jpg",
   "./bilder/spezi.jpg",
-  "./bilder/aperol.jpg",
   "./bilder/aperol-spritz.jpg",
   "./bilder/hugo.jpg",
   "./bilder/prosecco-glas.jpg",
@@ -70,8 +57,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
-        .then(() => self.clients.claim())
+      Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))).then(() =>
+        self.clients.claim()
+      )
     )
   );
 });

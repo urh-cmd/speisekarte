@@ -1,7 +1,6 @@
-﻿Brand bottle photos (CC / PD via Wikimedia Commons), cropped for menu use:
-- weissbier.jpg: Franziskaner Weissbier (Pansebert) — existing
-- cola.jpg: Coca-Cola bottles (DeusXFlorida, CC BY 2.0)
-- fanta.jpg: Fanta Klassik 2015 (Commons)
-- spezi.jpg: Paulaner Spezi (Commons)
-- aperol.jpg: Aperol Flasche (Commons)
-Cafe / food / cocktail glasses: generated to match espresso.jpg style.
+﻿Brand photos:
+- spezi.jpg: Paulaner Spezi (Wikimedia Commons), kept
+- weissbier.jpg: Franziskaner bottle (existing)
+Cola/Fanta: studio packshots for menu
+Alcohol cocktails/liqueurs and cakes: regenerated motifs
+Breakfast images removed from karte.json

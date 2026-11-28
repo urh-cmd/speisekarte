@@ -43,8 +43,7 @@
         "1 Semmel",
         "1 Butter",
         "1 Fruchtaufstrich oder 1 Honig"
-      ],
-      "image": "bilder/morgen.jpg"
+      ]
     },
     {
       "id": "schmid",
@@ -59,7 +58,6 @@
         8,
         15
       ],
-      "image": "bilder/schmid-fruehstueck.jpg",
       "feature": 1,
       "caption": "2 Semmel nach Wahl, Käse, Schinken, Salami und Aufstrich.",
       "parts": [
@@ -94,8 +92,7 @@
         "1 Butter",
         "Bircher Müsli oder Obstsalat",
         "1 Glas frisch gepresster Orangensaft"
-      ],
-      "image": "bilder/spezial.jpg"
+      ]
     },
     {
       "id": "maucher",
@@ -113,8 +110,7 @@
         "Schinken",
         "Salami",
         "1 Kalbsleberwurst"
-      ],
-      "image": "bilder/maucher.jpg"
+      ]
     },
     {
       "id": "vital",
@@ -133,8 +129,7 @@
         "Frischkäse",
         "Bircher Müsli oder Obstsalat",
         "1 Glas frisch gepresster Orangensaft"
-      ],
-      "image": "bilder/vital.jpg"
+      ]
     },
     {
       "id": "zwei",
@@ -209,8 +204,7 @@
             }
           ]
         }
-      ],
-      "image": "bilder/zwei.jpg"
+      ]
     },
     {
       "id": "freundinnen",
@@ -254,8 +248,7 @@
             }
           ]
         }
-      ],
-      "image": "bilder/zwei.jpg"
+      ]
     },
     {
       "id": "smoothie",
@@ -299,8 +292,7 @@
         "Tomate-Mozzarella",
         "Antipasti Tomate",
         "2 Butter"
-      ],
-      "image": "bilder/storchen.jpg"
+      ]
     },
     {
       "id": "franzoesisch",
@@ -313,7 +305,6 @@
         3,
         8
       ],
-      "image": "bilder/holm-croissant.jpg",
       "parts": [
         "2 Croissants",
         "1 Honig",
@@ -335,7 +326,6 @@
         5,
         6
       ],
-      "image": "bilder/bayerisch.jpg",
       "parts": [
         "1 Paar Weißwürste",
         "1 Breze",
@@ -408,16 +398,14 @@
       "cat": "fruehstueck",
       "name": "Bircher Müsli",
       "price": 350,
-      "size": "eine Portion",
-      "image": "bilder/muesli.jpg"
+      "size": "eine Portion"
     },
     {
       "id": "obst",
       "cat": "fruehstueck",
       "name": "Obstsalat",
       "price": 320,
-      "size": "eine Portion",
-      "image": "bilder/obst.jpg"
+      "size": "eine Portion"
     },
     {
       "id": "kaese",
@@ -493,8 +481,7 @@
       "cat": "fruehstueck",
       "name": "Breze",
       "price": 120,
-      "size": "ein Stück",
-      "image": "bilder/holm-lauge.jpg"
+      "size": "ein Stück"
     },
     {
       "id": "mehrkorn",
@@ -509,7 +496,6 @@
       "name": "Croissant",
       "price": 230,
       "size": "ein Stück",
-      "image": "bilder/holm-croissant.jpg",
       "feature": 2,
       "caption": "Ein Stück."
     },
@@ -581,7 +567,7 @@
       "cat": "kuchen",
       "name": "Obstkuchen",
       "price": 370,
-      "image": "bilder/holm-pflaume.jpg",
+      "image": "bilder/obstkuchen.jpg",
       "feature": 3,
       "caption": "Vom Stück."
     },
