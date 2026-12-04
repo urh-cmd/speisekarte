@@ -131,7 +131,7 @@
     }
     .row {
       display: grid;
-      grid-template-columns: minmax(0, 1.4fr) 88px 120px 72px 44px;
+      grid-template-columns: minmax(0, 1.4fr) 88px 120px minmax(0, 1fr) 72px 94px;
       gap: 8px;
       align-items: center;
       padding: 8px 0;
@@ -145,8 +145,40 @@
       border-bottom-color: transparent;
     }
     .row.hidden-item { opacity: 0.45; }
-    .name-wrap { display: grid; gap: 4px; }
+    .name-wrap {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+    .thumb-preview {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: #ebe4d8;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+    .thumb-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
     .name-wrap small { color: var(--muted); }
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .row-actions button {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+    }
     .price { font-variant-numeric: tabular-nums; }
     .status { min-height: 1.2em; color: var(--muted); font-size: 13px; }
     .status.err { color: var(--accent); }
@@ -156,6 +188,7 @@
         grid-template-columns: 1fr 1fr;
       }
       .row.head span:nth-child(n+3) { display: none; }
+      .row-actions { grid-column: 1 / -1; justify-content: flex-start; }
     }
   </style>
 </head>
@@ -168,7 +201,7 @@
     <div class="actions" id="toolbar" hidden>
       <button type="button" id="reload">Neu laden</button>
       <button type="button" id="download">JSON sichern</button>
-      <button type="button" class="primary" id="save">Speichern</button>
+      <button type="button" class="primary" id="save" disabled>Speichern</button>
       <button type="button" id="logout">Abmelden</button>
     </div>
   </header>
@@ -209,8 +242,9 @@
       <span>Gericht</span>
       <span>Preis €</span>
       <span>Größe</span>
+      <span>Bild</span>
       <span>Aktiv</span>
-      <span></span>
+      <span>Aktion</span>
     </div>
     <div id="list"></div>
   </main>
@@ -230,6 +264,7 @@
     const gateStatus = document.getElementById("gateStatus");
     const list = document.getElementById("list");
     const tabs = document.getElementById("tabs");
+    const saveBtn = document.getElementById("save");
 
     const euro = (cents) => (Number(cents) / 100).toFixed(2).replace(".", ",");
     const toCents = (value) => {
@@ -244,8 +279,13 @@
       statusEl.className = "status" + (isErr ? " err" : "");
     }
 
+    function updateSaveState() {
+      saveBtn.disabled = !dirty;
+    }
+
     function markDirty() {
       dirty = true;
+      updateSaveState();
       setStatus("Ungespeicherte Änderungen");
     }
 
@@ -254,6 +294,7 @@
       if (!res.ok) throw new Error("karte.json fehlt");
       karte = await res.json();
       dirty = false;
+      updateSaveState();
     }
 
     function fillSettings() {
@@ -289,13 +330,20 @@
       list.innerHTML = rows.map((item) => `
         <div class="row${item.hidden ? " hidden-item" : ""}" data-id="${item.id}">
           <div class="name-wrap">
-            <input type="text" data-field="name" value="${escapeAttr(item.name || "")}" ${admin ? "" : "readonly"} />
-            <small>${item.id}${item.days ? ` · nur Tage ${item.days.join(",")}` : ""}${item.image ? ` · ${item.image}` : ""}</small>
+            <div class="thumb-preview">${item.image ? `<img src="${escapeAttr(item.image)}" alt="" />` : "kein<br>Bild"}</div>
+            <div>
+              <input type="text" data-field="name" value="${escapeAttr(item.name || "")}" ${admin ? "" : "readonly"} />
+              <small>${item.id}${item.days ? ` · nur Tage ${item.days.join(",")}` : ""}</small>
+            </div>
           </div>
           <input class="price" type="text" inputmode="decimal" data-field="price" value="${euro(item.price || 0)}" ${admin ? "" : "readonly"} />
           <input type="text" data-field="size" value="${escapeAttr(item.size || "")}" placeholder="—" ${admin ? "" : "readonly"} />
+          <input type="text" data-field="image" value="${escapeAttr(item.image || "")}" placeholder="bilder/..." ${admin ? "" : "readonly"} />
           <label><input type="checkbox" data-field="active" ${item.hidden ? "" : "checked"} /></label>
-          <button type="button" data-action="focus" title="Bildpfad" ${admin ? "" : "hidden"}>Bild</button>
+          <div class="row-actions">
+            <button type="button" data-action="focus" title="Bildpfad" ${admin ? "" : "hidden"}>Bild</button>
+            <button type="button" data-action="duplicate" title="Duplizieren" ${admin ? "" : "hidden"}>Kopie</button>
+          </div>
         </div>
       `).join("") || `<p class="meta">Keine Gerichte in dieser Kategorie.</p>`;
     }
@@ -356,6 +404,25 @@
       markDirty();
     }
 
+    function duplicateItem(id) {
+      if (role !== "admin") return;
+      const item = itemById(id);
+      if (!item) return;
+      const base = `${item.id}-kopie`;
+      let copyId = base;
+      let index = 2;
+      while (karte.items.some((entry) => entry.id === copyId)) {
+        copyId = `${base}-${index++}`;
+      }
+      karte.items.push({
+        ...JSON.parse(JSON.stringify(item)),
+        id: copyId,
+        name: `${item.name} Kopie`,
+      });
+      paintList();
+      markDirty();
+    }
+
     async function save() {
       if (!karte) return;
       readSettings();
@@ -368,6 +435,7 @@
         });
         if (!res.ok) throw new Error("Server speichert nicht. JSON-Download nutzen oder serve.py starten.");
         dirty = false;
+        updateSaveState();
         setStatus("Gespeichert. Speisekarte und Geräte einmal neu laden.");
       } catch (err) {
         const blob = new Blob([payload], { type: "application/json" });
@@ -446,10 +514,16 @@
         if (value) item.size = value;
         else delete item.size;
       }
+      if (field === "image") {
+        const value = event.target.value.trim();
+        if (value) item.image = value;
+        else delete item.image;
+      }
       if (field === "price") {
         const cents = toCents(event.target.value);
         if (cents != null) item.price = cents;
       }
+      if (field === "image") paintList();
       markDirty();
     });
 
@@ -466,16 +540,22 @@
 
     list.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action='focus']");
-      if (!button || role !== "admin") return;
-      const row = button.closest("[data-id]");
-      const item = itemById(row.dataset.id);
-      const next = prompt("Bildpfad (z. B. bilder/spezial.jpg)", item.image || "");
-      if (next == null) return;
-      const value = next.trim();
-      if (value) item.image = value;
-      else delete item.image;
-      paintList();
-      markDirty();
+      if (button && role === "admin") {
+        const row = button.closest("[data-id]");
+        const item = itemById(row.dataset.id);
+        const next = prompt("Bildpfad (z. B. bilder/spezial.jpg)", item.image || "");
+        if (next == null) return;
+        const value = next.trim();
+        if (value) item.image = value;
+        else delete item.image;
+        paintList();
+        markDirty();
+        return;
+      }
+      const duplicate = event.target.closest("[data-action='duplicate']");
+      if (duplicate && role === "admin") {
+        duplicateItem(duplicate.closest("[data-id]").dataset.id);
+      }
     });
 
     (async () => {

@@ -126,6 +126,8 @@
       color: var(--muted);
     }
     .badge.ready { border-color: #c6d7c8; color: var(--ok); background: #eef5ef; }
+    .badge.open { border-color: #e3d6c7; background: #faf4ec; }
+    .badge.paid { border-color: #c6d7c8; color: var(--ok); background: #eef5ef; }
     ul { list-style: none; margin: 0; padding: 0; }
     li {
       display: flex;
@@ -169,6 +171,7 @@
       font-size: 22px;
     }
     .err { color: #7a332e; padding: 0 22px; }
+    .hint { color: var(--muted); font-size: 13px; }
     @media (max-width: 640px) {
       main { padding: 14px; }
       .table-head, .bon-foot { align-items: stretch; }
@@ -207,7 +210,8 @@
 
     function statusLabel(status) {
       if (status === "done") return `<span class="badge ready">fertig</span>`;
-      return `<span class="badge">offen</span>`;
+      if (status === "paid") return `<span class="badge paid">bezahlt</span>`;
+      return `<span class="badge open">in Arbeit</span>`;
     }
 
     function unpaid(orders) {
@@ -230,16 +234,18 @@
       board.innerHTML = tables.map(([table, list]) => {
         const sorted = [...list].sort((a, b) => Number(a.no) - Number(b.no));
         const total = sorted.reduce((sum, order) => sum + (order.total || 0), 0);
+        const ready = sorted.filter((order) => order.status === "done");
+        const allReady = ready.length === sorted.length;
         return `
           <section class="table-block" data-table="${table}">
             <div class="table-head">
               <div>
                 <h2>Tisch ${table}</h2>
-                <p class="meta">${sorted.length} Bon${sorted.length === 1 ? "" : "s"}</p>
+                <p class="meta">${sorted.length} Bon${sorted.length === 1 ? "" : "s"} · ${ready.length}/${sorted.length} fertig</p>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
                 <span class="table-sum">${euro(total)}</span>
-                <button type="button" class="primary" data-action="pay-table" data-table="${table}">Tisch bezahlt</button>
+                <button type="button" class="primary" data-action="pay-table" data-table="${table}" ${allReady ? "" : "disabled"}>Tisch bezahlt</button>
               </div>
             </div>
             <div class="bons">
@@ -258,8 +264,11 @@
                     `).join("")}
                   </ul>
                   <div class="bon-foot">
-                    <span class="total">Summe ${euro(order.total || 0)}</span>
-                    <button type="button" data-action="pay-bon" data-id="${order.id}">Bon bezahlt</button>
+                    <div>
+                      <span class="total">Summe ${euro(order.total || 0)}</span>
+                      ${order.status !== "done" ? `<div class="hint">Erst an der Theke erledigen</div>` : ""}
+                    </div>
+                    <button type="button" data-action="pay-bon" data-id="${order.id}" ${order.status === "done" ? "" : "disabled"}>Bon bezahlt</button>
                   </div>
                 </article>
               `).join("")}
