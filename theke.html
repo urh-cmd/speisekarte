@@ -97,6 +97,9 @@
       gap: 14px;
       padding: 18px 22px 28px;
       overflow-x: auto;
+      overflow-y: auto;
+      touch-action: pan-x pan-y;
+      -webkit-overflow-scrolling: touch;
       align-items: stretch;
       min-height: calc(100dvh - 90px);
     }
@@ -152,6 +155,7 @@
       font: inherit;
       font-weight: 500;
       cursor: pointer;
+      touch-action: pan-x pan-y;
     }
     button:disabled { opacity: 0.45; cursor: default; }
     .err { color: #7a332e; padding: 0 22px; }

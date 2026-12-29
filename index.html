@@ -85,7 +85,7 @@
       user-select: none;
     }
     h1, h2, h3, p { margin: 0; }
-    button { font: inherit; color: inherit; cursor: pointer; }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: pan-y; }
     button:disabled { cursor: default; }
     img { display: block; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -195,6 +195,9 @@
       background: #ebe4d8;
       padding: 14px 10px;
       overflow: auto;
+      min-height: 0;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
     }
     .kicker {
       font-size: 11px;
@@ -222,7 +225,10 @@
     }
     #menu {
       position: relative;
-      overflow: auto;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      touch-action: pan-y;
       padding: 20px 26px 28px;
       scrollbar-color: #cfc4b4 transparent;
       -webkit-overflow-scrolling: touch;
@@ -379,7 +385,7 @@
       background: #fff;
       border-radius: 20px;
     }
-    .slip-body { flex: 1; min-height: 0; overflow: auto; }
+    .slip-body { flex: 1; min-height: 0; overflow: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
     .slip-title {
       font-family: var(--serif);
       font-weight: 500;
@@ -493,7 +499,7 @@
       padding: 16px;
       box-sizing: border-box;
     }
-    .sheet-copy { padding: 20px 22px 18px; overflow: auto; max-height: calc(100dvh - 72px); }
+    .sheet-copy { padding: 20px 22px 18px; overflow: auto; max-height: calc(100dvh - 72px); touch-action: pan-y; -webkit-overflow-scrolling: touch; }
     .sheet-top { display: flex; align-items: flex-start; padding-right: 44px; }
     .sheet-top h2 {
       font-family: var(--serif);
@@ -634,9 +640,11 @@
         padding: 10px 14px 12px;
         scroll-snap-type: x proximity;
         -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
         scrollbar-width: none;
       }
       #cats::-webkit-scrollbar { display: none; }
+      #cats button { touch-action: pan-x; }
       .rail button {
         flex: 0 0 auto;
         width: auto;
@@ -659,7 +667,9 @@
       }
       #menu {
         padding: 14px 16px calc(96px + env(safe-area-inset-bottom));
-        overflow: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+        touch-action: pan-y;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
       }
